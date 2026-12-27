@@ -1,0 +1,14 @@
+{
+  "revision": "a099e92e31106ccd7466378655365bcafbfd5ccf",
+  "configured_address": "payment:50051",
+  "logged_field": "server.address",
+  "checkout_failure": "failed to charge card",
+  "paymentUnreachable": {
+    "default": "off",
+    "alternate_address": "badAddress:50051"
+  },
+  "paymentFailure": {
+    "default": "off",
+    "error": "Invalid token"
+  }
+}

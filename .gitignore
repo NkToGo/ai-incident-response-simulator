@@ -1,0 +1,41 @@
+# Local telemetry, models, configuration and source downloads
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.log
+*.jsonl
+*.ndjson
+*.otlp
+*.har
+*.pcap*
+*.db
+*.sqlite*
+*.gguf
+*.zip
+*.tar*
+/data/
+/imports/
+/exports/
+/local/
+/sources/
+/runs/
+/captures/
+/dist/
+/build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+*.egg-info/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

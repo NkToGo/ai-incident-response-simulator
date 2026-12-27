@@ -1,0 +1,31 @@
+{
+  "A": {
+    "attempt": "demo-101",
+    "server.address": "payment:50051",
+    "connection": {
+      "attempt": "demo-101",
+      "target": "badAddress:50051",
+      "result": "lookup failed"
+    },
+    "payment": null
+  },
+  "B": {
+    "attempt": "demo-102",
+    "server.address": "payment:50051",
+    "connection": {
+      "attempt": "demo-102",
+      "target": "payment:50051",
+      "result": "connected"
+    },
+    "payment": {
+      "attempt": "demo-102",
+      "error": "Invalid token"
+    }
+  },
+  "C": {
+    "attempt": "demo-103",
+    "server.address": "payment:50051",
+    "connection": null,
+    "payment": null
+  }
+}
