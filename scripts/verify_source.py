@@ -11,9 +11,11 @@ REVISION = "a099e92e31106ccd7466378655365bcafbfd5ccf"
 SOURCE = Path(__file__).resolve().parents[1] / "cases/checkout/source.json"
 SHA256 = {
     ".env": "920920fe4f67665257060a6a39c7b03cf8647a6499de5cb2f6b81fa35cd48b46",
+    "compose.yaml": "4c3cf59c0f348c116419cd8c03e0e3c57ec65985fde16c5415d606b87ba4f10a",
     "src/checkout/main.go": "115180446c8226bf3e60713bc7198d86a4236d1350e95a92282398180ee15c44",
     "src/payment/charge.js": "4fa181f360c0454df7a7f49cbecfa68d89a75906e9e76bf800d7062356aa58ec",
     "src/flagd/demo.flagd.json": "15416e2c818eb5b44cea168957b9a7a1a20c48323c5b2014e96ec91b676511d6",
+    "src/postgresql/init.sql": "798b032626c9846b4140e8b2cf9a51c9207fb2c7f6bf2b04bf30ec1eefb98c2f",
 }
 
 

@@ -9,6 +9,9 @@ the connection, call the payments team or ask for more evidence?
 >
 > Compare the address checkout logged with the one it actually tried.
 > Reveal the findings in your browser. No installation required.
+>
+> **[Follow a successful test order](cases/healthy/README.md)** to see
+> what evidence shows that payment received the call.
 
 ## What you can try
 
@@ -17,10 +20,12 @@ and payment records for each attempt. One request went to the wrong address.
 Another reached the payment service and returned an error. For the third,
 there is too little evidence to choose a cause.
 
-These simulated orders use facts from the [OpenTelemetry demo](cases/checkout/README.md#source).
-The current example runs offline with simple rules. It makes no payments or
-service changes. The [roadmap](docs/roadmap.md) covers the graphical
-investigation console, local AI investigator and recovery checks.
+The three failures are constructed examples based on the
+[OpenTelemetry demo](cases/checkout/README.md#source). The successful
+order was recorded in an isolated copy of that shop. Replay both examples
+offline without making payments or changing services. The
+[roadmap](docs/roadmap.md) covers the graphical investigation console,
+local AI investigator and recovery checks.
 
 ## Run and test
 
@@ -30,7 +35,9 @@ containers, accounts or model downloads are required.
 ```sh
 python scripts/verify_case.py --log-only
 python scripts/verify_case.py
+python scripts/verify_baseline.py
 python -m unittest discover -s tests -v
 ```
 
 Use `python3` if that is the Python command on your system.
+To record a new order, see [Run the local shop](cases/healthy/README.md#run-the-local-shop).

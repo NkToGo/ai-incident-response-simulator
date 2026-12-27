@@ -1,0 +1,61 @@
+{
+  "receipt": {
+    "trace": "2845d5c3f077",
+    "span": "ac5f6c61092d",
+    "order": "5de16572fc7d"
+  },
+  "spans": [
+    {
+      "trace": "2845d5c3f077",
+      "span": "ef5963bf5ebd",
+      "parent": "ac5f6c61092d",
+      "service": "checkout",
+      "kind": "server",
+      "operation": "PlaceOrder",
+      "grpc": 0,
+      "order": "5de16572fc7d",
+      "items": 1,
+      "synthetic": "test"
+    },
+    {
+      "trace": "2845d5c3f077",
+      "span": "7242fa466af4",
+      "parent": "ef5963bf5ebd",
+      "service": "checkout",
+      "kind": "client",
+      "operation": "Charge",
+      "grpc": 0
+    },
+    {
+      "trace": "2845d5c3f077",
+      "span": "6782efb27236",
+      "parent": "7242fa466af4",
+      "service": "payment",
+      "kind": "server",
+      "operation": "Charge",
+      "grpc": 0
+    },
+    {
+      "trace": "2845d5c3f077",
+      "span": "d6df05da1b4c",
+      "parent": "6782efb27236",
+      "service": "payment",
+      "kind": "internal",
+      "operation": "charge",
+      "synthetic": "test",
+      "charged": false
+    }
+  ],
+  "log": {
+    "service": "checkout",
+    "event": "Order placed",
+    "trace": "2845d5c3f077",
+    "span": "ef5963bf5ebd",
+    "order": "5de16572fc7d"
+  },
+  "counter": {
+    "service": "payment",
+    "name": "demo.payment.transactions",
+    "value": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "astronomy-db": "postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8",
+  "cart": "ghcr.io/open-telemetry/demo:3.2.0-cart@sha256:fd0f2b03b800a60331f9295774dd0acc1117f919e6e59a815cefc328e97db427",
+  "checkout": "ghcr.io/open-telemetry/demo:3.2.0-checkout@sha256:550b198e49ed487d9442a1cf57a585ceffb76dbcffe075a6f6966e3dcaf0df76",
+  "currency": "ghcr.io/open-telemetry/demo:3.2.0-currency@sha256:66be56786de7c764f4665a26e3b6eea57ef749b071f552a6058e9f3091495461",
+  "email": "ghcr.io/open-telemetry/demo:3.2.0-email@sha256:a596a0394a75b0cd84d9f1abe4836de5be5373be6251ce058523ddf023322ed2",
+  "flagd": "ghcr.io/open-feature/flagd:v0.19.0@sha256:ff8a3331927805db001af431d27580a404e3dbcdcc1b94426984c46f7564d808",
+  "otel-collector": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.166.0@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f",
+  "payment": "ghcr.io/open-telemetry/demo:3.2.0-payment@sha256:4f95db1976d48c90508fa4a71ec75bf04dfb626e85d556dc1876ed1e7e826ae1",
+  "product-catalog": "ghcr.io/open-telemetry/demo:3.2.0-product-catalog@sha256:eefc00af201aa04edb195542db27f453f6ab0eba580ad61152fcba97aac2ba5f",
+  "quote": "ghcr.io/open-telemetry/demo:3.2.0-quote@sha256:decf6a14d4ed1599e3535b81159929a2e6db51be76be80920f234df569978013",
+  "shipping": "ghcr.io/open-telemetry/demo:3.2.0-shipping@sha256:e19136a4eef53187f67c1682001a102d9f48ae875abc76d9f67294ca1c644a7f",
+  "valkey-cart": "ghcr.io/valkey-io/valkey:9.2.1-alpine3.24@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66"
+}

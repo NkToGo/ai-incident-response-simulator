@@ -48,6 +48,9 @@ investigation open.
 
 </details>
 
+Compare these examples with a [recorded successful checkout](../healthy/README.md).
+Follow the call from checkout to the payment handler using its trace and span IDs.
+
 ## Run one order
 
 From the repository root, compare the two views of order A.
