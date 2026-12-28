@@ -44,9 +44,21 @@ and a [payment error](cases/payment/README.md). Both failures look the same
 in the first alert. Check which request reached the payment handler and
 which address checkout tried to reach.
 
-The separate set of three failures uses constructed examples. Both
-sets use deterministic checks. The [roadmap](docs/roadmap.md) covers
-the local AI investigator and recovery checks.
+The separate set of three failures uses constructed examples.
+Both sets use deterministic checks.
+
+## Investigate a failed order
+
+Run the rules with a missing dial record. Look at which checks they
+opened and what evidence they ask for next.
+
+```sh
+python -m scripts.investigate --order 1 --view no-support
+```
+
+See the [investigation guide](docs/investigation.md) to try a conflicting
+record or use a read-only local model. The [roadmap](docs/roadmap.md)
+covers agent incidents and recovery checks.
 
 ## Check the records from the command line
 
