@@ -152,9 +152,9 @@ class FailedExportTests(unittest.TestCase):
         self.receipt = {"trace": "abc", "parent": "root", "grpc": 13}
         self.dial = 'INFO: [core] original dial target is: "other:50051" trace_id=abc span_id=def'
         dns = "dns: A record lookup error: lookup other on 127.0.0.11:53: server misbehaving"
-        unavailable = field("rpc.grpc.status_code", "14", "intValue")
+        self.status = field("rpc.grpc.status_code", "14", "intValue")
         rpc = [field("rpc.system", "grpc"), field("rpc.service", "oteldemo.PaymentService"),
-               field("rpc.method", "Charge"), unavailable]
+               field("rpc.method", "Charge"), self.status]
         self.charge = {"traceId": "abc", "spanId": "aaa", "parentSpanId": "def", "kind": 3,
                        "name": "oteldemo.PaymentService/Charge", "attributes": rpc,
                        "status": {"code": 2, "message": dns}}
@@ -169,7 +169,8 @@ class FailedExportTests(unittest.TestCase):
         }
         self.log = {"traceId": "abc", "spanId": "def", "severityText": "ERROR",
                     "body": {"stringValue": "failed to charge card: " + dns},
-                    "attributes": [field("server.address", "payment:50051"), unavailable]}
+                    "attributes": [field("server.address", "payment:50051"), self.status]}
+        self.order["status"]["message"] = self.log["body"]["stringValue"]
         self.point = {"attributes": rpc, "count": "1", "exemplars": [{"traceId": "abc", "spanId": "aaa"}]}
         metric = {"name": "rpc.client.duration", "histogram": {
             "aggregationTemporality": 2, "dataPoints": [self.point],
@@ -214,3 +215,74 @@ class FailedExportTests(unittest.TestCase):
         payment["traceId"] = "abc"
         with self.assertRaisesRegex(ValueError, "conflicts"):
             observe.reduce_order(self.receipt, self.exports, self.dial)
+
+    def received_request(self):
+        error = "Payment request failed. Invalid token. context.label=private"
+        rpc_error = "rpc error: code = Unknown desc = " + error
+        detail = "could not charge the card: " + rpc_error
+        self.status["value"]["intValue"] = "2"
+        self.charge["status"]["message"] = error
+        self.charge["events"] = [{"name": "exception", "attributes": [field("exception.message", rpc_error)]}]
+        self.log["body"]["stringValue"] = "failed to charge card: " + detail
+        self.order["status"]["message"] = self.log["body"]["stringValue"]
+        self.log["attributes"].append(field("exception.message", detail))
+        server = {
+            "traceId": "abc", "spanId": "bbb", "parentSpanId": "aaa", "kind": 2,
+            "name": "grpc.oteldemo.PaymentService/Charge", "status": {"code": 2, "message": error},
+            "attributes": self.charge["attributes"][:-1] + [field("grpc.error_message", error)],
+        }
+        handler = {
+            "traceId": "abc", "spanId": "ccc", "parentSpanId": "bbb", "kind": 1,
+            "name": "charge", "status": {"code": 2, "message": error},
+            "attributes": [field("user_agent.synthetic.type", "test")],
+            "events": [{"name": "exception", "attributes": [field("exception.message", error)]}],
+        }
+        self.exports.append(group("payment", "Spans", "spans", [server, handler]))
+        for scope, structured in (
+            ("payment-logger", field("err", {"values": [field("message", error)]}, "kvlistValue")),
+            ("@opentelemetry/instrumentation-pino", field("exception.message", error)),
+        ):
+            receipt = {"traceId": "abc", "spanId": "bbb", "severityText": "info",
+                       "timeUnixNano": "10", "body": {"stringValue": "Charge request received."}}
+            warning = {"traceId": "abc", "spanId": "bbb", "severityText": "warn",
+                       "timeUnixNano": "11", "body": {"stringValue": error},
+                       "attributes": [structured, field("exception.stacktrace", "private stack")]}
+            batch = group("payment", "Logs", "logRecords", [receipt, warning])
+            stream = batch["resourceLogs"][0]["scopeLogs"][0]
+            stream["scope"] = {"name": scope}
+            self.exports.append(batch)
+        return server, handler, stream
+
+    def test_log_copies_describe_one_payment_without_raw_data(self):
+        _, _, stream = self.received_request()
+        stream["logRecords"].append({"traceId": "unrelated"})
+        data = observe.reduce_order(self.receipt, self.exports)
+        self.assertEqual(len(data["payment_logs"]), 2)
+        self.assertEqual(data["payment_logs"][1]["error"], "Invalid token")
+        self.assertEqual(data["payment_logs"][0]["span"], data["spans"][2]["span"])
+        self.assertNotIn("grpc", data["spans"][2])
+        self.assertNotIn("charged", data["spans"][3])
+        for excluded in ("private", "context.label", "feature_flag", "stacktrace", "traceId"):
+            self.assertNotIn(excluded, json.dumps(data))
+
+    def test_ambiguous_or_incomplete_payment_exports_require_review(self):
+        server, handler, stream = self.received_request()
+        receipt, warning = stream["logRecords"]
+        for row, change in (
+            (stream, {"logRecords": [receipt, warning, warning]}),
+            (stream, {"logRecords": [warning]}), (receipt, {"spanId": "ccc"}),
+            (warning, {"timeUnixNano": "12"}), (warning, {"traceId": "other"}),
+            (warning, {"body": {"stringValue": "Transaction complete."}}),
+            (self.charge, {"events": []}), (self.order["status"], {"message": "different"}),
+            (self.log["body"], {"stringValue": "failed to charge card: no"}),
+            (server, {"parentSpanId": "def"}), (server["status"], {"code": 1}),
+            (handler, {"events": []}), (handler["status"], {"message": "unexpected error"}),
+            (handler, {"attributes": handler["attributes"] + [field("demo.payment.charged", True, "boolValue")]}),
+        ):
+            with self.subTest(change=change), patch.dict(row, change), self.assertRaises(ValueError):
+                observe.reduce_order(self.receipt, self.exports)
+        with self.assertRaisesRegex(ValueError, "new dial"):
+            observe.reduce_order(self.receipt, self.exports, self.dial)
+        self.exports.append(group("payment", "Metrics", "metrics", [{"name": "demo.payment.transactions"}]))
+        with self.assertRaisesRegex(ValueError, "completed transaction"):
+            observe.reduce_order(self.receipt, self.exports)

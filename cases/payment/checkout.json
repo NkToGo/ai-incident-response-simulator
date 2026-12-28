@@ -1,0 +1,82 @@
+{
+  "receipt": {
+    "trace": "630cf95a3fb2",
+    "span": "a1500f706cce",
+    "grpc": 13
+  },
+  "spans": [
+    {
+      "trace": "630cf95a3fb2",
+      "span": "1fb031043aa0",
+      "parent": "a1500f706cce",
+      "service": "checkout",
+      "kind": "server",
+      "operation": "PlaceOrder",
+      "grpc": 13,
+      "synthetic": "test"
+    },
+    {
+      "trace": "630cf95a3fb2",
+      "span": "f962517884ff",
+      "parent": "1fb031043aa0",
+      "service": "checkout",
+      "kind": "client",
+      "operation": "Charge",
+      "grpc": 2,
+      "error": "Invalid token"
+    },
+    {
+      "trace": "630cf95a3fb2",
+      "span": "bc5e22ffab2d",
+      "parent": "f962517884ff",
+      "service": "payment",
+      "kind": "server",
+      "operation": "Charge",
+      "error": "Invalid token"
+    },
+    {
+      "trace": "630cf95a3fb2",
+      "span": "e3ca79d65eed",
+      "parent": "bc5e22ffab2d",
+      "service": "payment",
+      "kind": "internal",
+      "operation": "charge",
+      "error": "Invalid token",
+      "synthetic": "test"
+    }
+  ],
+  "log": {
+    "service": "checkout",
+    "event": "failed to charge card",
+    "trace": "630cf95a3fb2",
+    "span": "1fb031043aa0",
+    "server.address": "payment:50051",
+    "grpc": 2
+  },
+  "metric": {
+    "service": "checkout",
+    "name": "rpc.client.duration",
+    "operation": "Charge",
+    "grpc": 2,
+    "count": 1,
+    "exemplar": {
+      "trace": "630cf95a3fb2",
+      "span": "f962517884ff"
+    }
+  },
+  "payment_logs": [
+    {
+      "service": "payment",
+      "trace": "630cf95a3fb2",
+      "span": "bc5e22ffab2d",
+      "event": "Charge request received"
+    },
+    {
+      "service": "payment",
+      "trace": "630cf95a3fb2",
+      "span": "bc5e22ffab2d",
+      "event": "Payment request failed",
+      "error": "Invalid token"
+    }
+  ]
+}

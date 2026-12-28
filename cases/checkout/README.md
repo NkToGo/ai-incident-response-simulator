@@ -48,7 +48,8 @@ investigation open.
 
 </details>
 
-Compare order A with a [recorded lookup failure](../routing/README.md).
+Compare order A with a [recorded lookup failure](../routing/README.md)
+and order B with a [recorded payment error](../payment/README.md).
 Then follow a [successful checkout](../healthy/README.md) to the payment handler.
 
 ## Run one order

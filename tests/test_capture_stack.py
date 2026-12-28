@@ -41,9 +41,10 @@ class StackTests(unittest.TestCase):
         self.assertTrue(config["services"]["payment"]["init"])
         self.assertEqual(config["services"]["payment"]["stop_signal"], "SIGINT")
 
-    def test_routing_fault_is_opt_in_and_limited_to_the_disposable_shop(self):
-        def flags(variant):
-            return {"flags": {"paymentUnreachable": {"defaultVariant": variant},
+    def test_only_the_requested_fault_changes_in_the_disposable_shop(self):
+        def flags(routing="off", payment="off"):
+            return {"flags": {"paymentUnreachable": {"defaultVariant": routing},
+                              "paymentFailure": {"defaultVariant": payment},
                               "unrelated": {"defaultVariant": "off"}}}
 
         copies = []
@@ -53,16 +54,26 @@ class StackTests(unittest.TestCase):
             copies.append((path, json.loads(path.read_bytes())))
             raise subprocess.CalledProcessError(1, command)
 
-        for expected, options in (("off", {}), ("on", {"routing_failure": True})):
+        for expected, options in (
+            (flags(), {}),
+            (flags(routing="on"), {"routing_failure": True}),
+            (flags(payment="100%"), {"payment_failure": True}),
+        ):
             with (patch.object(stack, "local_context", return_value="default"),
-                  patch.object(stack, "read_pinned", return_value=json.dumps(flags("off"))),
+                  patch.object(stack, "read_pinned", return_value=json.dumps(flags())),
                   patch.object(subprocess, "check_output", side_effect=inspect_inputs),
                   self.assertRaises(subprocess.CalledProcessError)):
                 with stack.shop(None, **options):
                     self.fail("No container should start.")
             path, observed = copies.pop()
-            self.assertEqual(observed, flags(expected))
+            self.assertEqual(observed, expected)
             self.assertFalse(path.exists())
+
+    def test_two_failures_cannot_be_enabled_together(self):
+        with patch.object(stack, "local_context") as context, self.assertRaises(ValueError):
+            with stack.shop(None, routing_failure=True, payment_failure=True):
+                self.fail("Conflicting requests cannot start a shop.")
+        context.assert_not_called()
 
     def test_wrong_service_version_and_remote_engines_are_rejected(self):
         self.upstream["services"]["cart"]["image"] = "different"

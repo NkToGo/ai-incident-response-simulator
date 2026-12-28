@@ -110,7 +110,9 @@ def check_stopped(docker, ids):
 
 
 @contextmanager
-def shop(source, *, routing_failure=False):
+def shop(source, *, routing_failure=False, payment_failure=False):
+    if routing_failure and payment_failure:
+        raise ValueError("Select only one failure per shop.")
     context = local_context()
     project = "checkout-" + secrets.token_hex(8)
     with tempfile.TemporaryDirectory(prefix=project) as temp:
@@ -119,11 +121,14 @@ def shop(source, *, routing_failure=False):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(read_pinned(source, name).encode())
-        if routing_failure:
+        if routing_failure or payment_failure:
             # Only the disposable copy changes. The observer never reads this file.
             path = root / "src/flagd/demo.flagd.json"
             flags = json.loads(path.read_bytes())
-            flags["flags"]["paymentUnreachable"]["defaultVariant"] = "on"
+            if routing_failure:
+                flags["flags"]["paymentUnreachable"]["defaultVariant"] = "on"
+            else:
+                flags["flags"]["paymentFailure"]["defaultVariant"] = "100%"
             path.write_text(json.dumps(flags), encoding="utf-8")
         (root / "collector.yaml").write_bytes((HERE / "collector.yaml").read_bytes())
 

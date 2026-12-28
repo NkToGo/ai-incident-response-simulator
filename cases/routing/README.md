@@ -68,8 +68,8 @@ identifies one operation within that trace.
 Run these commands from the repository root with Python 3.10 or later.
 
 ```sh
-python scripts/verify_incident.py --log-only
-python scripts/verify_incident.py
+python scripts/verify_incident.py cases/routing/checkout.json --log-only
+python scripts/verify_incident.py cases/routing/checkout.json
 ```
 
 The first view requests review. The second checks the
@@ -79,6 +79,9 @@ To test a missing record, copy [checkout.json](checkout.json) to
 `python scripts/verify_incident.py ../incomplete.json`. The
 [checker](../../scripts/verify_incident.py) exits with a nonzero status
 and requests the missing target.
+
+Omit the filename to compare both failures. The
+[other failed order](../payment/README.md) reached the payment handler.
 
 ## Reproduce the failure
 

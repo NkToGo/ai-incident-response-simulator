@@ -45,13 +45,19 @@ def capture(run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Local OpenTelemetry demo 3.2.0 directory")
-    parser.add_argument("--routing-failure", action="store_true",
+    faults = parser.add_mutually_exclusive_group()
+    faults.add_argument("--routing-failure", action="store_true",
                         help="Enable the demo routing fault in the disposable shop")
+    faults.add_argument("--payment-failure", action="store_true",
+                        help="Have the demo payment handler reject the synthetic request")
     args = parser.parse_args()
     try:
-        with shop(args.source, routing_failure=args.routing_failure) as run:
+        with shop(args.source, routing_failure=args.routing_failure,
+                  payment_failure=args.payment_failure) as run:
             evidence = capture(run)
-        if ("grpc" in evidence["receipt"]) != args.routing_failure:
+        # Check the requested outcome only after the observer has validated the records.
+        if (args.routing_failure != ("dial" in evidence)
+                or args.payment_failure != ("payment_logs" in evidence)):
             raise RuntimeError("The requested checkout outcome was not reproduced.")
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, tarfile.TarError) as error:
         sys.exit(f"Capture failed. {error}")

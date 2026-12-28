@@ -3,8 +3,8 @@
 Yes. The [recording](checkout.json) follows one synthetic order for a
 telescope through the OpenTelemetry demo. The shop returned an order
 with the requested item. Payment processed the test request and skipped
-the charge. Compare this order with a [recorded lookup failure](../routing/README.md)
-or the [three simulated failures](../checkout/README.md).
+the charge. Compare it with the [two recorded failures](../payment/README.md)
+or try the [three simulated failures](../checkout/README.md).
 
 ## Follow the call
 

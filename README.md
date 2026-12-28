@@ -1,30 +1,28 @@
 # AI Incident Response Simulator
 
-Three customers try to check out. All three orders fail, and the checkout
-log names the same payment service. Should the on-call engineer investigate
-the connection, call the payments team or ask for more evidence?
+Two orders fail at checkout. Both alerts name the payment
+service. Should the on-call engineer investigate the connection, call
+the payments team or ask for more evidence?
 
 > [!TIP]
-> **[Investigate the three failed orders](cases/checkout/README.md)**
+> **[Compare two checkout alerts with a successful order](cases/payment/README.md)**
 >
-> Compare the address checkout logged with the one it actually tried.
-> Reveal the findings in your browser. No installation required.
+> Follow three orders recorded in an isolated shop. Reveal the evidence
+> and decide who should investigate. No installation required.
 >
-> **[Compare a failed checkout with a successful one](cases/routing/README.md)**
-> using records from two runs of an isolated shop.
+> **[Try three simulated failures](cases/checkout/README.md)**,
+> including a case where the evidence runs out.
 
 ## What you can try
 
-Start with the same two log fields for every order. Then add the connection
-and payment records for each attempt. One request went to the wrong address.
-Another reached the payment service and returned an error. For the third,
-there is too little evidence to choose a cause.
+The [OpenTelemetry demo](cases/checkout/README.md#source) recordings follow
+a [successful order](cases/healthy/README.md), a [failed lookup](cases/routing/README.md)
+and a [payment error](cases/payment/README.md). Both failures look the same
+in the first alert. Check which request reached the payment handler and
+which address checkout tried to reach.
 
-The three failures are constructed examples based on the
-[OpenTelemetry demo](cases/checkout/README.md#source). A separate pair of
-recordings lets you follow a [successful order](cases/healthy/README.md)
-and a [failed lookup](cases/routing/README.md) through checkout. Replay
-the evidence offline without making payments or changing services. The
+The separate set of three failures uses constructed examples. Replay
+either set offline without making payments or changing services. The
 [roadmap](docs/roadmap.md) covers the graphical investigation console,
 local AI investigator and recovery checks.
 
@@ -43,5 +41,4 @@ python -m unittest discover -s tests -v
 ```
 
 Use `python3` if that is the Python command on your system.
-To record new orders, see [Run the local shop](cases/healthy/README.md#run-the-local-shop)
-and [Reproduce the failure](cases/routing/README.md#reproduce-the-failure).
+To record new orders, see [Reproduce all three outcomes](cases/payment/README.md#reproduce-all-three-outcomes).
