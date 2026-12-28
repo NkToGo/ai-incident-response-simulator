@@ -25,9 +25,16 @@ async function order() {
       creditCardExpirationMonth: 12, creditCardExpirationYear: new Date().getFullYear() + 1,
     },
   };
-  const reply = await promisify(checkout.placeOrder.bind(checkout))(
-    request, metadata, { deadline: Date.now() + 20000 },
-  );
+  let reply;
+  try {
+    reply = await promisify(checkout.placeOrder.bind(checkout))(
+      request, metadata, { deadline: Date.now() + 20000 },
+    );
+  } catch (error) {
+    if (!Number.isInteger(error.code)) throw error;
+    process.stdout.write(JSON.stringify({ trace, parent, grpc: error.code }));
+    return;
+  }
   const { orderId, items } = reply.order;
   if (!orderId || items.length !== 1 || items[0].item.productId !== item.productId ||
       items[0].item.quantity !== item.quantity) {

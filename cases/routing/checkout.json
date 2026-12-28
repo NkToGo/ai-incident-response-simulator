@@ -1,0 +1,53 @@
+{
+  "receipt": {
+    "trace": "dc79fa6ae9e8",
+    "span": "70a680e1e1e7",
+    "grpc": 13
+  },
+  "spans": [
+    {
+      "trace": "dc79fa6ae9e8",
+      "span": "a412720bc75e",
+      "parent": "70a680e1e1e7",
+      "service": "checkout",
+      "kind": "server",
+      "operation": "PlaceOrder",
+      "grpc": 13,
+      "synthetic": "test"
+    },
+    {
+      "trace": "dc79fa6ae9e8",
+      "span": "0d08e9ffa7a7",
+      "parent": "a412720bc75e",
+      "service": "checkout",
+      "kind": "client",
+      "operation": "Charge",
+      "grpc": 14,
+      "lookup_failed": "badAddress"
+    }
+  ],
+  "log": {
+    "service": "checkout",
+    "event": "failed to charge card",
+    "trace": "dc79fa6ae9e8",
+    "span": "a412720bc75e",
+    "server.address": "payment:50051",
+    "grpc": 14
+  },
+  "dial": {
+    "trace": "dc79fa6ae9e8",
+    "span": "a412720bc75e",
+    "target": "badAddress:50051"
+  },
+  "metric": {
+    "service": "checkout",
+    "name": "rpc.client.duration",
+    "operation": "Charge",
+    "grpc": 14,
+    "count": 1,
+    "exemplar": {
+      "trace": "dc79fa6ae9e8",
+      "span": "0d08e9ffa7a7"
+    }
+  }
+}

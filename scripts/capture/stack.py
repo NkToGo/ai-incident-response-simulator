@@ -38,6 +38,12 @@ def isolated_config(upstream):
     # The Go servers and their gRPC health probes can stall together at 20 MiB.
     for name in ("checkout", "product-catalog"):
         services[name]["mem_limit"] = "64m"
+    # gRPC records the channel's original target before DNS resolution.
+    services["checkout"]["environment"] = {
+        **services["checkout"]["environment"],
+        "GRPC_GO_LOG_SEVERITY_LEVEL": "info",
+        "OTEL_METRIC_EXPORT_INTERVAL": "3000",
+    }
     services["flagd"]["volumes"] = ["./src/flagd:/etc/flagd:ro"]
     services["astronomy-db"]["volumes"] = [
         "./src/postgresql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"
@@ -104,7 +110,7 @@ def check_stopped(docker, ids):
 
 
 @contextmanager
-def shop(source):
+def shop(source, *, routing_failure=False):
     context = local_context()
     project = "checkout-" + secrets.token_hex(8)
     with tempfile.TemporaryDirectory(prefix=project) as temp:
@@ -113,6 +119,12 @@ def shop(source):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(read_pinned(source, name).encode())
+        if routing_failure:
+            # Only the disposable copy changes. The observer never reads this file.
+            path = root / "src/flagd/demo.flagd.json"
+            flags = json.loads(path.read_bytes())
+            flags["flags"]["paymentUnreachable"]["defaultVariant"] = "on"
+            path.write_text(json.dumps(flags), encoding="utf-8")
         (root / "collector.yaml").write_bytes((HERE / "collector.yaml").read_bytes())
 
         # Compose lets shell values override the demo's service addresses and settings.

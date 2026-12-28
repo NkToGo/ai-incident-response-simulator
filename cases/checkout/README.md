@@ -48,8 +48,8 @@ investigation open.
 
 </details>
 
-Compare these examples with a [recorded successful checkout](../healthy/README.md).
-Follow the call from checkout to the payment handler using its trace and span IDs.
+Compare order A with a [recorded lookup failure](../routing/README.md).
+Then follow a [successful checkout](../healthy/README.md) to the payment handler.
 
 ## Run one order
 

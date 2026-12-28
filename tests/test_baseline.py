@@ -145,3 +145,72 @@ class ExportTests(unittest.TestCase):
         self.payment.append(deepcopy(self.payment[0]))
         with self.assertRaises(ValueError):
             observe.reduce_order(self.receipt, self.exports)
+
+
+class FailedExportTests(unittest.TestCase):
+    def setUp(self):
+        self.receipt = {"trace": "abc", "parent": "root", "grpc": 13}
+        self.dial = 'INFO: [core] original dial target is: "other:50051" trace_id=abc span_id=def'
+        dns = "dns: A record lookup error: lookup other on 127.0.0.11:53: server misbehaving"
+        unavailable = field("rpc.grpc.status_code", "14", "intValue")
+        rpc = [field("rpc.system", "grpc"), field("rpc.service", "oteldemo.PaymentService"),
+               field("rpc.method", "Charge"), unavailable]
+        self.charge = {"traceId": "abc", "spanId": "aaa", "parentSpanId": "def", "kind": 3,
+                       "name": "oteldemo.PaymentService/Charge", "attributes": rpc,
+                       "status": {"code": 2, "message": dns}}
+        self.order = {
+            "traceId": "abc", "spanId": "def", "parentSpanId": "root", "kind": 2,
+            "name": "oteldemo.CheckoutService/PlaceOrder", "status": {"code": 2},
+            "events": [{"name": "feature_flag.evaluation"}],
+            "attributes": [field("rpc.system", "grpc"), field("rpc.method", "PlaceOrder"),
+                           field("rpc.service", "oteldemo.CheckoutService"),
+                           field("user_agent.synthetic.type", "test"),
+                           field("rpc.grpc.status_code", "13", "intValue")],
+        }
+        self.log = {"traceId": "abc", "spanId": "def", "severityText": "ERROR",
+                    "body": {"stringValue": "failed to charge card: " + dns},
+                    "attributes": [field("server.address", "payment:50051"), unavailable]}
+        self.point = {"attributes": rpc, "count": "1", "exemplars": [{"traceId": "abc", "spanId": "aaa"}]}
+        metric = {"name": "rpc.client.duration", "histogram": {
+            "aggregationTemporality": 2, "dataPoints": [self.point],
+        }}
+        self.exports = [
+            group("checkout", "Spans", "spans", [self.order, self.charge]),
+            group("checkout", "Logs", "logRecords", [self.log]),
+            group("checkout", "Metrics", "metrics", [metric]),
+        ]
+
+    def test_select_contextual_dial_and_deduplicate_cumulative_samples(self):
+        diagnostics = '\n'.join(['INFO: [core] original dial target is: "payment:50051"',
+                                  self.dial.replace("abc", "fff"), self.dial])
+        self.exports.append(deepcopy(self.exports[-1]))
+        data = observe.reduce_order(self.receipt, self.exports, diagnostics)
+        self.assertEqual(data["spans"][1]["lookup_failed"], "other")
+        self.assertEqual(data["dial"]["target"], "other:50051")
+        self.assertEqual(data["metric"]["count"], 1)
+        for excluded in ("127.0.0.11", "server misbehaving", "feature_flag", "trace_id"):
+            self.assertNotIn(excluded, json.dumps(data))
+
+    def test_missing_duplicate_or_mismatched_target(self):
+        for line in ("", self.dial.split(" trace_id")[0], self.dial + "\n" + self.dial,
+                     self.dial.replace("abc", "fff"), self.dial.replace("def", "aaa"),
+                     self.dial.replace("other", "different")):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                observe.reduce_order(self.receipt, self.exports, line)
+
+    def test_conflicts_in_trace_log_and_metrics(self):
+        for record, change in (
+            (self.charge["status"], {"message": "Unavailable"}),
+            (self.order, {"events": [{"name": "charged"}]}),
+            (self.log["body"], {"stringValue": self.log["body"]["stringValue"].replace("other", "payment")}),
+            (self.point, {"exemplars": []}), (self.point, {"count": "2"}),
+            (self.point["exemplars"][0], {"spanId": "def"}),
+        ):
+            with self.subTest(change=change), patch.dict(record, change), self.assertRaises(ValueError):
+                observe.reduce_order(self.receipt, self.exports, self.dial)
+        payment = {"traceId": "unrelated"}
+        self.exports.append(group("payment", "Spans", "spans", [payment]))
+        observe.reduce_order(self.receipt, self.exports, self.dial)
+        payment["traceId"] = "abc"
+        with self.assertRaisesRegex(ValueError, "conflicts"):
+            observe.reduce_order(self.receipt, self.exports, self.dial)

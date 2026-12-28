@@ -35,8 +35,34 @@ class StackTests(unittest.TestCase):
         self.assertEqual(config["volumes"]["signals"]["driver_opts"]["type"], "tmpfs")
         for name in ("checkout", "product-catalog"):
             self.assertEqual(config["services"][name]["mem_limit"], "64m")
+        checkout = config["services"]["checkout"]["environment"]
+        self.assertEqual(checkout["GRPC_GO_LOG_SEVERITY_LEVEL"], "info")
+        self.assertEqual(checkout["OTEL_METRIC_EXPORT_INTERVAL"], "3000")
         self.assertTrue(config["services"]["payment"]["init"])
         self.assertEqual(config["services"]["payment"]["stop_signal"], "SIGINT")
+
+    def test_routing_fault_is_opt_in_and_limited_to_the_disposable_shop(self):
+        def flags(variant):
+            return {"flags": {"paymentUnreachable": {"defaultVariant": variant},
+                              "unrelated": {"defaultVariant": "off"}}}
+
+        copies = []
+
+        def inspect_inputs(command, *, cwd, env):
+            path = cwd / "src/flagd/demo.flagd.json"
+            copies.append((path, json.loads(path.read_bytes())))
+            raise subprocess.CalledProcessError(1, command)
+
+        for expected, options in (("off", {}), ("on", {"routing_failure": True})):
+            with (patch.object(stack, "local_context", return_value="default"),
+                  patch.object(stack, "read_pinned", return_value=json.dumps(flags("off"))),
+                  patch.object(subprocess, "check_output", side_effect=inspect_inputs),
+                  self.assertRaises(subprocess.CalledProcessError)):
+                with stack.shop(None, **options):
+                    self.fail("No container should start.")
+            path, observed = copies.pop()
+            self.assertEqual(observed, flags(expected))
+            self.assertFalse(path.exists())
 
     def test_wrong_service_version_and_remote_engines_are_rejected(self):
         self.upstream["services"]["cart"]["image"] = "different"
