@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Checkout investigation · AI Incident Response Simulator</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <svg hidden aria-hidden="true">
+    <symbol id="i-map" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v7a2 2 0 0 0 2 2H14M14 6h2a2 2 0 0 1 2 2v3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 6v12M11 5h10M11 12h7M11 19h10"/><circle cx="5" cy="5" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="5" cy="12" r="1.7"/></symbol>
+    <symbol id="i-inspect" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M8 9h5m-5 3h3"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.3Q12 12 12 14m0 3h.01"/></symbol>
+    <symbol id="i-client" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20M8 9l2 2-2 2m4 0h3"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 4h3l2.5 11h11l2.5-8H6"/><circle cx="9" cy="19.5" r="1.1"/><circle cx="17.5" cy="19.5" r="1.1"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M2 10h20M6 15h3"/></symbol>
+    <symbol id="i-trace" viewBox="0 0 24 24"><path d="M8 5h13M3 5h1M8 12h11M3 12h1m8 7h9M7 19h1"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.5 4-8 14a1.6 1.6 0 0 0 1.5 2.4h16a1.6 1.6 0 0 0 1.5-2.4l-8-14a1.7 1.7 0 0 0-3 0ZM12 9v4m0 3.5h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h8a3 3 0 1 1 0 6H8a3 3 0 1 0 0 6h8"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 10h6m-6 4h6m-6 3h3"/></symbol>
+    <symbol id="i-span" viewBox="0 0 24 24"><path d="M3 5h18M3 3v4m18-4v4M7 12h8M7 10v4m8-4v4m-4 5h9m-9-2v4m9-4v4"/></symbol>
+    <symbol id="i-metric" viewBox="0 0 24 24"><path d="M4 20v-6m5 6V4m6 16V9m5 11V6"/></symbol>
+    <symbol id="i-response" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6m-6-6h13a4 4 0 0 1 4 4v4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4M7 11 5 13a4.25 4.25 0 1 0 6 6l2-2m-2-10 2-2a4.25 4.25 0 1 1 6 6l-2 2"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M7 23a13 13 0 1 1 22 0" opacity=".65"/>
+        <path d="M2 19h8l4-7 6 14 4-7h10M11 29q7 5 14 0"/>
+      </svg>
+      <strong>AI Incident Response Simulator</strong>
+      <span class="offline">Offline replay</span>
+      <button id="help" aria-label="Replay guide"><svg aria-hidden="true"><use href="#i-help"/></svg><span>Replay guide</span></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to inspect the recorded orders offline.</noscript>
+    <div class="intro">
+      <div>
+        <h1>Checkout investigation</h1>
+        <div class="meta">Synthetic order <span>·</span> <span id="trace"></span></div>
+      </div>
+      <div class="switch cases" role="group" aria-label="Recorded order">
+        <button data-case="0"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert 1</button>
+        <button data-case="1"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert 2</button>
+        <button data-case="2"><svg aria-hidden="true"><use href="#i-check"/></svg>Healthy order</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <section class="panel map" aria-labelledby="map-title">
+        <div class="heading">
+          <h2 id="map-title"><svg aria-hidden="true"><use href="#i-map"/></svg>Service map</h2>
+          <div class="switch" id="modes" role="group" aria-label="Available evidence">
+            <button id="limited">Alert only</button>
+            <button id="full">Full evidence</button>
+          </div>
+          <span id="control" hidden>Healthy control</span>
+        </div>
+        <div class="flow">
+          <button class="node" id="client"><svg aria-hidden="true"><use href="#i-client"/></svg>Test client<small></small></button>
+          <div class="edge"><button id="order-edge" aria-label="Inspect PlaceOrder"><span>PlaceOrder</span></button></div>
+          <button class="node" id="checkout"><svg aria-hidden="true"><use href="#i-cart"/></svg>Checkout<small></small></button>
+          <div class="edge charge">
+            <button id="charge-edge" aria-label="Inspect Charge">
+              <span>Charge</span><b hidden><svg aria-hidden="true"><use href="#i-close"/></svg></b>
+            </button>
+          </div>
+          <button class="node" id="payment"><svg aria-hidden="true"><use href="#i-card"/></svg>Payment<small></small></button>
+        </div>
+        <div class="finding" role="status" aria-atomic="true">
+          <div id="finding-icon"></div>
+          <div><h3 id="finding"></h3><p id="summary"></p></div>
+        </div>
+      </section>
+      <section class="panel timeline" aria-labelledby="timeline-title">
+        <div class="heading">
+          <h2 id="timeline-title"><svg aria-hidden="true"><use href="#i-list"/></svg>Incident timeline</h2>
+          <span class="caption" id="order-note">Call sequence</span>
+        </div>
+        <div id="sequence"></div>
+        <div id="metric"></div>
+      </section>
+      <section class="panel inspector" aria-labelledby="evidence-title">
+        <div class="heading">
+          <h2 id="evidence-title" tabindex="-1"><svg aria-hidden="true"><use href="#i-inspect"/></svg>Evidence inspector</h2>
+          <div class="pager">
+            <button id="prev" aria-label="Previous record"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+            <span id="count"></span>
+            <button id="next" aria-label="Next record"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        <div class="detail">
+          <div id="kind"></div>
+          <h3 id="record-title" aria-live="polite"></h3>
+          <p id="note"></p>
+          <div class="formats" role="group" aria-label="Record format">
+            <button id="fields">Fields</button>
+            <button id="json">JSON</button>
+          </div>
+          <dl id="values"></dl>
+          <pre id="raw" hidden></pre>
+          <div id="related">
+            <h4><svg aria-hidden="true"><use href="#i-link"/></svg>Linked records</h4>
+            <div id="links"></div>
+          </div>
+          <button id="back"><svg aria-hidden="true"><use href="#i-prev"/></svg>Back to timeline</button>
+        </div>
+      </section>
+    </div>
+    <footer>OpenTelemetry Demo 3.2.0 <span>·</span> Recorded simulation <span>·</span> Read-only</footer>
+  </main>
+  <dialog aria-labelledby="guide-title">
+    <div class="heading"><h2 id="guide-title">Replay guide</h2><button id="dismiss" aria-label="Close guide" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="detail">
+      <h3>Which team should investigate?</h3>
+      <p>Pick an alert and select <strong>Alert only</strong>. Compare the two fields with the other alert. Then choose <strong>Full evidence</strong> and follow the Charge call. Use the healthy order as a reference.</p>
+      <h3>Follow one request</h3>
+      <p>A trace groups the work for one order. A span records one operation. Follow parent IDs to connect calls, or use the linked records in the inspector. IDs are aliases.</p>
+      <p>The timeline follows the call chain and the return to the client. The recordings contain no timestamps. A dashed connection means evidence is unavailable. A missing payment span alone cannot prove the request never arrived.</p>
+      <h3>Keyboard controls</h3>
+      <p>Use Tab to move, Enter or Space to select, and ↑ or ↓ to step through the timeline. Escape closes this guide.</p>
+      <p>These are three recorded tests from the isolated OpenTelemetry demo. Findings use deterministic checks. No live services, model calls or real payments are involved.</p>
+    </div>
+  </dialog>
+  <script type="application/json" id="recordings">/* recordings */</script>
+  <script>/* code */</script>
+</body>
+</html>

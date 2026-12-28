@@ -1,8 +1,31 @@
 # AI Incident Response Simulator
 
-Two orders fail at checkout. Both alerts name the payment
-service. Should the on-call engineer investigate the connection, call
-the payments team or ask for more evidence?
+Two orders fail at checkout. Both alerts name the payment service.
+Should the on-call engineer investigate the connection, call the
+payments team or ask for more evidence?
+
+## Open the offline replay
+
+From the repository root, run the following command with Python 3.10
+or later. Use `python3` if that is the Python command on your system.
+
+```sh
+python -m scripts.replay
+```
+
+Open **`dist/checkout.html`** in a browser with JavaScript enabled.
+The file includes the service map, timeline and evidence for three
+recorded orders. It runs locally without a server, network or model.
+
+1. Select **Alert only** and switch between **Alert 1** and **Alert 2**.
+   Can you tell which request reached payment?
+2. Select **Full evidence**. Follow the **Charge** connection or pick a
+   timeline entry to inspect its fields, JSON and linked records.
+3. Switch to **Healthy order** to see how a completed test looks.
+
+Use Tab to move, Enter or Space to select, and the up and down arrow
+keys to follow the timeline. See the [replay guide](docs/replay.md)
+for the evidence checks and limits.
 
 > [!TIP]
 > **[Compare two checkout alerts with a successful order](cases/payment/README.md)**
@@ -13,7 +36,7 @@ the payments team or ask for more evidence?
 > **[Try three simulated failures](cases/checkout/README.md)**,
 > including a case where the evidence runs out.
 
-## What you can try
+## Recorded and constructed examples
 
 The [OpenTelemetry demo](cases/checkout/README.md#source) recordings follow
 a [successful order](cases/healthy/README.md), a [failed lookup](cases/routing/README.md)
@@ -21,15 +44,14 @@ and a [payment error](cases/payment/README.md). Both failures look the same
 in the first alert. Check which request reached the payment handler and
 which address checkout tried to reach.
 
-The separate set of three failures uses constructed examples. Replay
-either set offline without making payments or changing services. The
-[roadmap](docs/roadmap.md) covers the graphical investigation console,
-local AI investigator and recovery checks.
+The separate set of three failures uses constructed examples. Both
+sets use deterministic checks. The [roadmap](docs/roadmap.md) covers
+the local AI investigator and recovery checks.
 
-## Run and test
+## Check the records from the command line
 
-Use Python 3.10 or later from the repository root. No extra packages,
-containers, accounts or model downloads are required.
+Run these checks from the repository root with the same Python installation.
+No extra packages, containers or accounts are required.
 
 ```sh
 python scripts/verify_case.py --log-only
@@ -40,5 +62,4 @@ python scripts/verify_incident.py
 python -m unittest discover -s tests -v
 ```
 
-Use `python3` if that is the Python command on your system.
 To record new orders, see [Reproduce all three outcomes](cases/payment/README.md#reproduce-all-three-outcomes).
