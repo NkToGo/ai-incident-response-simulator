@@ -76,6 +76,9 @@ selected events. The cutoff must exist in each selected recording.
 Without a cutoff, a missing outcome, unrelated return or inconsistent
 answer stops the replay with a review message and a nonzero exit status.
 
+For a different question, [compare two requests that both answered](timing.md).
+Which part of the slower request kept the shopper waiting?
+
 ## What ran
 
 These are development examples for the **shop agent**. The separate

@@ -48,6 +48,16 @@ python -m scripts.agent --both --through 5
 python -m scripts.agent --both
 ```
 
+**[Where did the shopper wait?](cases/agent/timing.md)** In two more
+runs the agent gives the same answer. Why did one request take almost
+a second longer? Start with the totals, then check the time spent on
+each model call and recommendation lookup.
+
+```sh
+python -m scripts.agent.timing --totals-only
+python -m scripts.agent.timing
+```
+
 The demo agent executed the lookups with scripted model choices and a
 local test service. The browser replay above covers checkout orders.
 

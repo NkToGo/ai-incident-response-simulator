@@ -8,6 +8,7 @@ import os
 import secrets
 import sys
 import threading
+import time
 from uuid import UUID
 
 
@@ -57,7 +58,65 @@ def project(messages, visits):
     return dict(request=request, products=json.loads(first.content), events=events)
 
 
-def run(server, repeat):
+async def timed_request(shop, prompt, server, config, script, delayed):
+    """Measure one invocation of the demo's model wrapper with local replies."""
+    from langchain_core.callbacks import BaseCallbackHandler
+    from src.agents import llm
+
+    def elapsed():
+        return (time.monotonic_ns() - origin) // 1000
+
+    starts = {}
+    spans = {}
+
+    class Timer(BaseCallbackHandler):
+        run_inline = True
+        raise_error = True
+
+        def start(self, *args, run_id, **kwargs):
+            starts[run_id] = elapsed()
+
+        on_chat_model_start = on_tool_start = start
+
+        def finish(self, message, run_id, kind):
+            end = elapsed()
+            if not message.id or message.id in spans:
+                raise ValueError("Missing or repeated message ID.")
+            spans[message.id] = dict(kind=kind, start_us=starts.pop(run_id), end_us=end)
+
+        def on_llm_end(self, response, *, run_id, **kwargs):
+            self.finish(response.generations[0][0].message, run_id, "model")
+
+        def on_tool_end(self, output, *, run_id, **kwargs):
+            self.finish(output, run_id, "tool")
+
+    def setting(name):
+        if name != "aiSlowResponse":
+            raise ValueError("Unexpected model setting.")
+        return 1000 if delayed and len(server.visits) == 2 else 0
+
+    async def reply(self, messages, *args, **kwargs):
+        return script(messages)
+
+    # Keep the demo's async delay path. Replace provider generation inside this container.
+    os.environ["LLM_BASE_URL"] = "http://127.0.0.1:1/v1"
+    llm.get_int_feature_flag = setting
+    llm.ChatOpenAI._agenerate = reply
+    config["callbacks"] = [Timer()]
+    origin = time.monotonic_ns()
+    result = await shop.handle_prompt(prompt)
+    total = elapsed()
+    messages = result["response"]["messages"]
+    record = project(messages, server.visits)
+    for event, message in zip(record["events"], messages[1:], strict=True):
+        event["span"] = spans.pop(message.id)
+    if starts or spans:
+        raise ValueError("Unmatched timing callbacks.")
+    record["elapsed_us"] = total
+    return record
+
+
+def run(server, repeat, timing=None):
     # The demo reads the endpoint at import time. No provider or telemetry setup.
     os.environ.update(APPLICATION_ENDPOINT=f"127.0.0.1:{server.server_port}", NO_PROXY="127.0.0.1",
                       MCP_ENABLED="False", USE_VCR="False", OTEL_SDK_DISABLED="true")
@@ -106,8 +165,11 @@ def run(server, repeat):
         return create_agent(*args, **kwargs, checkpointer=snapshots).with_config(config)
 
     agents.create_agent = instrument
-    agents.ChatLLM = Compare
     prompt = agents.ChatRequest(message=json.dumps(list(server.catalog)))
+    if timing:
+        return asyncio.run(timed_request(Shop(), prompt, server, config, Compare()._generate,
+                                         timing == "delayed"))
+    agents.ChatLLM = Compare
     try:
         result = asyncio.run(Shop().handle_prompt(prompt))
     except HTTPException as error:
@@ -128,7 +190,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with redirect_stdout(sys.stderr):
-                record = run(server, "--repeat" in sys.argv[1:])
+                timing = sys.argv[-1] if "--timing" in sys.argv[1:] else None
+                record = run(server, "--repeat" in sys.argv[1:], timing)
             print(json.dumps(record))
         finally:
             server.shutdown()

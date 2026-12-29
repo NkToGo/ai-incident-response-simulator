@@ -1,0 +1,76 @@
+{
+  "request": "ff65aa7b47f8",
+  "products": [
+    "66VCHSJNUP",
+    "1YMWWN1N4O"
+  ],
+  "events": [
+    {
+      "request": "ff65aa7b47f8",
+      "event": "requested",
+      "call": "f96ccb97c75c",
+      "tool": "get_recommendations",
+      "product": "66VCHSJNUP",
+      "span": {
+        "kind": "model",
+        "start_us": 98334,
+        "end_us": 99306
+      }
+    },
+    {
+      "request": "ff65aa7b47f8",
+      "event": "completed",
+      "call": "f96ccb97c75c",
+      "tool": "get_recommendations",
+      "items": [
+        "L9ECAV7KIM",
+        "LS4PSXUNUM"
+      ],
+      "span": {
+        "kind": "tool",
+        "start_us": 100248,
+        "end_us": 117716
+      }
+    },
+    {
+      "request": "ff65aa7b47f8",
+      "event": "requested",
+      "call": "ea1aff0da1d4",
+      "tool": "get_recommendations",
+      "product": "1YMWWN1N4O",
+      "span": {
+        "kind": "model",
+        "start_us": 118645,
+        "end_us": 118850
+      }
+    },
+    {
+      "request": "ff65aa7b47f8",
+      "event": "completed",
+      "call": "ea1aff0da1d4",
+      "tool": "get_recommendations",
+      "items": [
+        "L9ECAV7KIM",
+        "0PUK6V6EV0"
+      ],
+      "span": {
+        "kind": "tool",
+        "start_us": 119419,
+        "end_us": 125899
+      }
+    },
+    {
+      "request": "ff65aa7b47f8",
+      "event": "answered",
+      "shared": [
+        "L9ECAV7KIM"
+      ],
+      "span": {
+        "kind": "model",
+        "start_us": 126593,
+        "end_us": 126834
+      }
+    }
+  ],
+  "elapsed_us": 127194
+}

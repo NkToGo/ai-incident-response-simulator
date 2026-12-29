@@ -9,6 +9,7 @@ EXAMPLE = Path(__file__).resolve().parents[2] / "cases/agent/comparison.json"
 SECOND = EXAMPLE.with_name("comparison-b.json")
 TOOL = "get_recommendations"
 MAX_CALLS = 4
+CAPTURE_SECONDS = 60
 
 # The demo supplies the product IDs. These two recommendation lists are constructed.
 SUGGESTIONS = {

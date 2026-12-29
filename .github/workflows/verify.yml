@@ -24,10 +24,13 @@ jobs:
           python3 -m scripts.verify_comparison
       - name: Run regression tests
         run: python3 -m unittest discover -s tests -v
-      - name: Check both recorded shop agent requests
+      - name: Check shop agent requests and timings
         run: |
           python3 -m scripts.agent --both --through 5
           python3 -m scripts.agent --both
+          python3 -m scripts.agent.timing --totals-only
+          python3 -m scripts.agent.timing --through 4
+          python3 -m scripts.agent.timing
       - name: Build and exercise the offline replay
         run: |
           python3 -m scripts.replay
