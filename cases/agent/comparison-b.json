@@ -1,0 +1,82 @@
+{
+  "request": "b784d79c5e0e",
+  "products": [
+    "66VCHSJNUP",
+    "1YMWWN1N4O"
+  ],
+  "events": [
+    {
+      "request": "b784d79c5e0e",
+      "event": "requested",
+      "call": "ff9753ce0397",
+      "tool": "get_recommendations",
+      "product": "66VCHSJNUP"
+    },
+    {
+      "request": "b784d79c5e0e",
+      "event": "completed",
+      "call": "ff9753ce0397",
+      "tool": "get_recommendations",
+      "items": [
+        "L9ECAV7KIM",
+        "LS4PSXUNUM"
+      ]
+    },
+    {
+      "request": "b784d79c5e0e",
+      "event": "requested",
+      "call": "719c022d820f",
+      "tool": "get_recommendations",
+      "product": "1YMWWN1N4O"
+    },
+    {
+      "request": "b784d79c5e0e",
+      "event": "completed",
+      "call": "719c022d820f",
+      "tool": "get_recommendations",
+      "items": [
+        "L9ECAV7KIM",
+        "0PUK6V6EV0"
+      ]
+    },
+    {
+      "request": "b784d79c5e0e",
+      "event": "requested",
+      "call": "2afce546341e",
+      "tool": "get_recommendations",
+      "product": "66VCHSJNUP"
+    },
+    {
+      "request": "b784d79c5e0e",
+      "event": "completed",
+      "call": "2afce546341e",
+      "tool": "get_recommendations",
+      "items": [
+        "L9ECAV7KIM",
+        "LS4PSXUNUM"
+      ]
+    },
+    {
+      "request": "b784d79c5e0e",
+      "event": "requested",
+      "call": "c8dc748887f1",
+      "tool": "get_recommendations",
+      "product": "1YMWWN1N4O"
+    },
+    {
+      "request": "b784d79c5e0e",
+      "event": "completed",
+      "call": "c8dc748887f1",
+      "tool": "get_recommendations",
+      "items": [
+        "L9ECAV7KIM",
+        "0PUK6V6EV0"
+      ]
+    },
+    {
+      "request": "b784d79c5e0e",
+      "event": "stopped",
+      "status": 500
+    }
+  ]
+}

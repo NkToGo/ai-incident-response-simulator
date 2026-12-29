@@ -5,17 +5,23 @@ import json
 from pathlib import Path
 import sys
 
-from . import EXAMPLE, replay, unique_fields
+from . import EXAMPLE, SECOND, replay, unique_fields
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("recording", nargs="?", type=Path, default=EXAMPLE)
-    parser.add_argument("--through", type=int, help="Stop after this many events")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("recording", nargs="?", type=Path, default=EXAMPLE)
+    source.add_argument("--both", action="store_true", help="Compare the two recorded requests")
+    parser.add_argument("--through", type=int, help="Stop after this many events in each request")
     args = parser.parse_args()
+    paths = (EXAMPLE, SECOND) if args.both else (args.recording,)
     try:
-        record = json.loads(args.recording.read_bytes(), object_pairs_hook=unique_fields)
-        print(replay(record, args.through))
+        views = []
+        for path in paths:
+            record = json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
+            views.append(replay(record, args.through))
+        print("\n\n".join(views))
     except (OSError, ValueError) as error:
         sys.exit(f"Review required. {error}")
 

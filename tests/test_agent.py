@@ -1,13 +1,14 @@
-"""Check the two-product control without a running shop or a model."""
+"""Check both shop agent recordings without a running shop or a model."""
 
 import json
-from types import SimpleNamespace
+import re
 import subprocess
 import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from scripts.agent import EXAMPLE, SUGGESTIONS, TOOL, replay, unique_fields
+from scripts.agent import EXAMPLE, SECOND, SUGGESTIONS, TOOL, replay, unique_fields
 from scripts.agent import capture, observe
 
 
@@ -90,6 +91,95 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(result.stdout.strip(), replay(self.record, 3))
 
 
+class RepeatedLookupTests(unittest.TestCase):
+    def setUp(self):
+        self.control = json.loads(EXAMPLE.read_bytes(), object_pairs_hook=unique_fields)
+        self.record = json.loads(SECOND.read_bytes(), object_pairs_hook=unique_fields)
+        self.events = self.record["events"]
+
+    def test_same_task_and_evidence_until_the_fifth_event(self):
+        def without_ids(record, limit):
+            return re.sub(r"\b[0-9a-f]{12}\b", "<id>", replay(record, limit))
+
+        self.assertNotEqual(self.record["request"], self.control["request"])
+        for limit in range(1, 5):
+            self.assertEqual(without_ids(self.record, limit), without_ids(self.control, limit))
+        view = replay(self.record, 5)
+        self.assertIn("Already covered at event 2", view)
+        self.assertIn("3 requested | 2 completed | 2 of 2 products covered", view)
+        self.assertIn("Completion is unconfirmed", view)
+        self.assertNotIn("Same items", view)
+        self.assertNotIn("Repeated results", view)
+        self.assertNotIn("stopped", view)
+        self.assertNotIn("Answered", view)
+
+    def test_alternating_calls_are_linked_to_their_own_returns(self):
+        self.assertEqual([e["product"] for e in self.events[0:8:2]], list(SUGGESTIONS) * 2)
+        for limit in range(1, 9):
+            view = replay(self.record, limit)
+            self.assertIn(f"{(limit + 1) // 2} requested | {limit // 2} completed", view)
+            self.assertEqual("Completion is unconfirmed" in view, limit % 2 == 1)
+            self.assertEqual("Same items as event 2" in view, limit >= 6)
+            self.assertEqual("Same items as event 4" in view, limit >= 8)
+            self.assertNotIn("Handler error", view)
+        view = replay(self.record)
+        self.assertIn("4 requested | 4 completed | 2 of 2 products covered", view)
+        self.assertIn("Repeated results added no new items", view)
+        self.assertIn("Handler error 500 | No answer", view)
+        self.assertNotIn("Shared suggestion", view)
+
+    def test_two_returns_for_one_product_cannot_support_an_answer(self):
+        answer = {**self.control["events"][-1], "request": self.record["request"]}
+        same = self.events[:2] + self.events[4:6]
+        self.record["events"] = same + [answer]
+        self.assertIn("1 of 2 products covered", replay(self.record, 4))
+        with self.assertRaises(ValueError):
+            replay(self.record)
+        # A later result for the missing product can still support an answer.
+        self.record["events"] = same + self.events[2:4] + [answer]
+        self.assertIn("Shared suggestion: Lens Cleaning Kit", replay(self.record))
+
+    def test_missing_calls_or_error_cannot_be_inferred(self):
+        for i in range(len(self.events)):
+            with self.assertRaises(ValueError):
+                replay({**self.record, "events": self.events[:i]})
+            with self.assertRaises(ValueError):
+                replay({**self.record, "events": self.events[:i] + self.events[i + 1:]})
+        with self.assertRaises(ValueError):
+            replay({**self.record, "events": self.events[:6] + [self.events[-1]]})
+        with self.assertRaises(ValueError):
+            replay({**self.record, "events": self.events + self.events[:1]})
+
+    def test_control_and_repeated_run_share_the_same_execution_limit(self):
+        answer = {**self.control["events"][-1], "request": self.record["request"]}
+        with self.assertRaises(ValueError):
+            replay({**self.record, "events": self.events[:8] + [answer]})
+        with self.assertRaises(ValueError):
+            replay({**self.record, "events": self.events[:4] + [self.events[-1]]})
+
+    def test_repeated_returns_must_match_even_when_the_items_are_identical(self):
+        for index, fields in [
+            (4, {"call": self.events[0]["call"]}),
+            (5, {"call": self.events[1]["call"]}),
+            (5, {"request": self.control["request"]}),
+            (5, {"items": self.events[3]["items"]}),
+            (6, {"product": "unknown"}),
+            (7, {"tool": "other"}),
+            (8, {"status": 200}),
+            (8, {"reason": "untrusted"}),
+        ]:
+            with self.subTest(index=index), patch.dict(self.events[index], fields), \
+                    self.assertRaises(ValueError):
+                replay(self.record)
+
+    def test_cli_compares_separate_requests(self):
+        for args, limit in [([], None), (["--through", "5"], 5)]:
+            result = subprocess.run([sys.executable, "-m", "scripts.agent", "--both", *args],
+                                    capture_output=True, check=True, text=True)
+            self.assertEqual(result.stdout.strip(),
+                             replay(self.control, limit) + "\n\n" + replay(self.record, limit))
+
+
 class CaptureTests(unittest.TestCase):
     @patch.object(capture, "local_context", return_value="local")
     @patch.object(subprocess, "run")
@@ -107,6 +197,22 @@ class CaptureTests(unittest.TestCase):
         for status, content in [("error", "[]"), ("success", "Error fetching recommendations")]:
             with self.assertRaises(ValueError):
                 observe.items(SimpleNamespace(status=status, content=content))
+
+    @patch.object(capture, "local_context", return_value="local")
+    @patch.object(subprocess, "run")
+    def test_repeated_capture_requires_the_selected_sequence(self, process, context):
+        process.return_value.stdout = SECOND.read_bytes()
+        capture.capture(repeat=True)
+        command = process.call_args.args[0]
+        self.assertEqual(command[-1], "--repeat")
+        self.assertIn("GRAPH_RECURSION_LIMIT=8", command)
+        with self.assertRaises(ValueError):
+            capture.capture()
+        options = command.index("--pull")
+        self.assertEqual(command[options:-1], process.call_args.args[0][options:])
+        process.return_value.stdout = EXAMPLE.read_bytes()
+        with self.assertRaises(ValueError):
+            capture.capture(repeat=True)
 
     def test_projection_checks_http_visits_and_drops_other_fields(self):
         product = next(iter(SUGGESTIONS))

@@ -38,13 +38,14 @@ for the evidence checks and limits.
 
 ## Is the shop agent stuck?
 
-The shop agent requests recommendations twice. Is it repeating itself
-or comparing two telescopes? [Inspect the first three events](cases/agent/README.md)
-or replay the recorded comparison from the command line.
+The shop agent compares two telescopes in two separate runs.
+Both start with two successful lookups. Only one produces an answer.
+**[Follow the two requests](cases/agent/README.md)** or stop at event 5
+to see where the agent's choices diverge.
 
 ```sh
-python -m scripts.agent --through 3
-python -m scripts.agent
+python -m scripts.agent --both --through 5
+python -m scripts.agent --both
 ```
 
 The demo agent executed the lookups with scripted model choices and a

@@ -57,13 +57,16 @@ def project(messages, visits):
     return dict(request=request, products=json.loads(first.content), events=events)
 
 
-def run(server):
+def run(server, repeat):
     # The demo reads the endpoint at import time. No provider or telemetry setup.
     os.environ.update(APPLICATION_ENDPOINT=f"127.0.0.1:{server.server_port}", NO_PROXY="127.0.0.1",
                       MCP_ENABLED="False", USE_VCR="False", OTEL_SDK_DISABLED="true")
+    from fastapi import HTTPException
     from langchain_core.language_models import BaseChatModel
     from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
     from langchain_core.outputs import ChatGeneration, ChatResult
+    from langgraph.checkpoint.memory import InMemorySaver
+    from langgraph.errors import GraphRecursionError
     from src.agents import agents
 
     class Compare(BaseChatModel):
@@ -81,9 +84,9 @@ def run(server):
         def _generate(self, messages, stop=None, run_manager=None, **kwargs):
             products = json.loads(next(m.content for m in messages if isinstance(m, HumanMessage)))
             results = [items(m) for m in messages if isinstance(m, ToolMessage)]
-            if len(results) < len(products):
+            if repeat or len(results) < len(products):
                 call = {"name": "get_recommendations", "id": secrets.token_hex(6),
-                        "args": {"product_id": products[len(results)]}}
+                        "args": {"product_id": products[len(results) % len(products)]}}
                 reply = AIMessage(content="", tool_calls=[call])
             else:
                 shared = sorted(set(results[0]).intersection(*results[1:]))
@@ -94,9 +97,27 @@ def run(server):
         async def get_tool_list(self):
             return [t for t in await super().get_tool_list() if t.name == "get_recommendations"]
 
+    # The handler returns no history on failure. Keep the graph's last state in memory.
+    create_agent = agents.create_agent
+    snapshots = InMemorySaver()
+    config = {"configurable": {"thread_id": "shop"}}
+
+    def instrument(*args, **kwargs):
+        return create_agent(*args, **kwargs, checkpointer=snapshots).with_config(config)
+
+    agents.create_agent = instrument
     agents.ChatLLM = Compare
     prompt = agents.ChatRequest(message=json.dumps(list(server.catalog)))
-    result = asyncio.run(Shop().handle_prompt(prompt))
+    try:
+        result = asyncio.run(Shop().handle_prompt(prompt))
+    except HTTPException as error:
+        if not isinstance(error.__cause__, GraphRecursionError):
+            raise
+        history = snapshots.get(config)["channel_values"]["messages"]
+        record = project(history, server.visits)
+        record["events"].append(dict(request=record["request"], event="stopped",
+                                     status=error.status_code))
+        return record
     return project(result["response"]["messages"], server.visits)
 
 
@@ -107,7 +128,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with redirect_stdout(sys.stderr):
-                record = run(server)
+                record = run(server, "--repeat" in sys.argv[1:])
             print(json.dumps(record))
         finally:
             server.shutdown()
