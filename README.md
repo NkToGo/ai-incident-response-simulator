@@ -36,6 +36,20 @@ for the evidence checks and limits.
 > **[Try three simulated failures](cases/checkout/README.md)**,
 > including a case where the evidence runs out.
 
+## Is the shop agent stuck?
+
+The shop agent requests recommendations twice. Is it repeating itself
+or comparing two telescopes? [Inspect the first three events](cases/agent/README.md)
+or replay the recorded comparison from the command line.
+
+```sh
+python -m scripts.agent --through 3
+python -m scripts.agent
+```
+
+The demo agent executed the lookups with scripted model choices and a
+local test service. The browser replay above covers checkout orders.
+
 ## Recorded and constructed examples
 
 The [OpenTelemetry demo](cases/checkout/README.md#source) recordings follow

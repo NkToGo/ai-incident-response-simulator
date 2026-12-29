@@ -24,6 +24,10 @@ jobs:
           python3 -m scripts.verify_comparison
       - name: Run regression tests
         run: python3 -m unittest discover -s tests -v
+      - name: Check the recorded shop agent comparison
+        run: |
+          python3 -m scripts.agent --through 3
+          python3 -m scripts.agent
       - name: Build and exercise the offline replay
         run: |
           python3 -m scripts.replay
