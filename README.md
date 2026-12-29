@@ -57,8 +57,13 @@ python -m scripts.investigate --order 1 --view no-support
 ```
 
 See the [investigation guide](docs/investigation.md) to try a conflicting
-record or use a read-only local model. The [roadmap](docs/roadmap.md)
-covers agent incidents and recovery checks.
+record or use a read-only local model.
+
+**[Compare the rules and the local investigator](cases/comparison/README.md).**
+Across eight views of two recorded failures, the rules scored 8/8.
+The model scored 0/8. See why the application blocked even a proposal
+that named the right team. The [roadmap](docs/roadmap.md) covers agent
+incidents and recovery checks.
 
 ## Check the records from the command line
 
@@ -71,6 +76,7 @@ python scripts/verify_case.py
 python scripts/verify_baseline.py
 python scripts/verify_incident.py --log-only
 python scripts/verify_incident.py
+python -m scripts.verify_comparison
 python -m unittest discover -s tests -v
 ```
 

@@ -21,6 +21,7 @@ jobs:
           python3 scripts/verify_incident.py --log-only
           python3 scripts/verify_incident.py
           python3 -m scripts.investigate --order 1 --view no-support
+          python3 -m scripts.verify_comparison
       - name: Run regression tests
         run: python3 -m unittest discover -s tests -v
       - name: Build and exercise the offline replay

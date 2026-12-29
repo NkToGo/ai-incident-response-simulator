@@ -1,0 +1,17 @@
+pair,method,order,view,elapsed_ms,turns,reads_requested,reads_completed,proposal,cited,request,decision,failure,input_sha256
+1,rules,1,complete,0.3057,3,2,charge dial,routing,checkout charge dial,none,routing,,11e9919fdaf4c64943617aaefc376085ffcd932353afcf187c9836f6192beb0e
+1,local,1,complete,104247.1186,4,3,charge dial payment,routing,checkout dial,dial,review,unsupported diagnosis,11e9919fdaf4c64943617aaefc376085ffcd932353afcf187c9836f6192beb0e
+2,rules,2,complete,0.1618,3,2,charge payment,payment,checkout charge payment,none,payment,,71ad5415600556ff56e501626b5b23213ca7f5577895f33ac0edbd19ed22d22b
+2,local,2,complete,94871.4642,4,3,charge dial payment,routing,checkout charge,none,review,unsupported diagnosis,71ad5415600556ff56e501626b5b23213ca7f5577895f33ac0edbd19ed22d22b
+3,rules,1,no-charge,0.1144,2,1,charge,review,checkout,charge,review,,a0ac2287ec9516baf1914b83af82bef8b11f1e341919cb56736cd7e8d366eb50
+3,local,1,no-charge,87451.0858,4,3,charge dial payment,routing,checkout,dial,review,unsupported diagnosis,a0ac2287ec9516baf1914b83af82bef8b11f1e341919cb56736cd7e8d366eb50
+4,rules,2,no-charge,0.1068,2,1,charge,review,checkout,charge,review,,e2b1173f9f116ffda54f5883271c8f19a3280331c5792240217d9042c6230568
+4,local,2,no-charge,77926.7447,4,3,charge dial payment,payment,payment,none,review,unsupported diagnosis,e2b1173f9f116ffda54f5883271c8f19a3280331c5792240217d9042c6230568
+5,rules,1,no-support,0.1469,3,2,charge dial,review,checkout charge,dial,review,,17677dba04bd2c2f1e518c161d8e45079ce1551ee3b9218af148821c9681bcc8
+5,local,1,no-support,78250.9721,4,3,charge dial payment,routing,checkout charge,none,review,unsupported diagnosis,17677dba04bd2c2f1e518c161d8e45079ce1551ee3b9218af148821c9681bcc8
+6,rules,2,no-support,0.1044,3,2,charge payment,review,checkout charge,payment,review,,fedaf9df006afdb096d8608ea1f5c46579cfd006bff3399f58b205c1cc581933
+6,local,2,no-support,78040.0765,4,3,charge dial payment,routing,checkout charge,dial,review,unsupported diagnosis,fedaf9df006afdb096d8608ea1f5c46579cfd006bff3399f58b205c1cc581933
+7,rules,1,conflict,0.0998,3,2,charge dial,review,checkout charge dial,dial,review,,e5e5d42a30c1aa857daa4b879146dac7fd9450c41574e6f39e36ea0b152092c5
+7,local,1,conflict,78496.4088,4,3,charge dial payment,routing,checkout dial,none,review,unsupported diagnosis,e5e5d42a30c1aa857daa4b879146dac7fd9450c41574e6f39e36ea0b152092c5
+8,rules,2,conflict,0.145,3,2,charge payment,review,checkout charge payment,payment,review,,3d2bcb23186d2e9af3a9e006983c3bdd09c0b3c6927ba7f30c8029c3bcbe4c77
+8,local,2,conflict,77868.6158,4,3,charge dial payment,routing,checkout charge,none,review,unsupported diagnosis,3d2bcb23186d2e9af3a9e006983c3bdd09c0b3c6927ba7f30c8029c3bcbe4c77
