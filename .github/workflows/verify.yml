@@ -31,6 +31,11 @@ jobs:
           python3 -m scripts.agent.timing --totals-only
           python3 -m scripts.agent.timing --through 4
           python3 -m scripts.agent.timing
+      - name: Check agent rules with complete, missing and conflicting evidence
+        run: |
+          python3 -m scripts.agent.rules
+          python3 -m scripts.agent.rules --view incomplete
+          python3 -m scripts.agent.rules --view conflict
       - name: Build and exercise the offline replay
         run: |
           python3 -m scripts.replay

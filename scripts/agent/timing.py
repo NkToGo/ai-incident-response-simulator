@@ -33,6 +33,17 @@ def total(record):
     return duration
 
 
+def span_bounds(event, previous):
+    """Validate one serial interval using the role of its message."""
+    span = event.get("span")
+    kind = "tool" if event["event"] == "completed" else "model"
+    require(isinstance(span, dict) and span.keys() == {"kind", "start_us", "end_us"}
+            and span["kind"] == kind, "Check the timing source for this event.")
+    start, end = microseconds(span["start_us"]), microseconds(span["end_us"])
+    require(previous <= start < end, "Check for overlapping or reversed intervals.")
+    return start, end
+
+
 def intervals(record, through=None):
     """Match one span to each visible message and verify the serial timeline."""
     request = request_id(record)
@@ -48,13 +59,9 @@ def intervals(record, through=None):
     for index, row in enumerate(rows[:limit]):
         require(isinstance(row, dict) and row.get("event") == TURNS[index],
                 "Check the recorded turn order.")
+        start, end = span_bounds(row, previous)
         event = row.copy()
-        span = event.pop("span", None)
-        kind = "tool" if event["event"] == "completed" else "model"
-        require(isinstance(span, dict) and span.keys() == {"kind", "start_us", "end_us"}
-                and span["kind"] == kind, "Check the timing source for this event.")
-        start, end = microseconds(span["start_us"]), microseconds(span["end_us"])
-        require(previous <= start < end, "Check for overlapping or reversed intervals.")
+        del event["span"]
         if event["event"] == "requested":
             require(event.get("product") == record["products"][index // 2],
                     "The lookups must cover the same products in order.")

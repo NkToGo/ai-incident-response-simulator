@@ -38,6 +38,15 @@ for the evidence checks and limits.
 
 ## Is the shop agent stuck?
 
+**[Check four shop requests with simple rules](cases/agent/rules.md).**
+See which calls deserve attention, then withhold evidence and see
+what the engineer needs to check next.
+
+```sh
+python -m scripts.agent.rules
+python -m scripts.agent.rules --view incomplete
+```
+
 The shop agent compares two telescopes in two separate runs.
 Both start with two successful lookups. Only one produces an answer.
 **[Follow the two requests](cases/agent/README.md)** or stop at event 5
