@@ -1,7 +1,8 @@
-"""Investigate recorded shop agent requests with a scripted, read-only investigator."""
+"""Investigate recorded shop agent requests with a script or a local model."""
 
 import argparse
 import json
+from pathlib import Path
 import subprocess
 import sys
 import time
@@ -126,6 +127,12 @@ def describe(result):
     if result["failure"]:
         claim = proposal["decision"] if proposal else "No valid action"
         lines.append(f"  Blocked | {claim} | {result['failure']}")
+        if proposal:
+            events = result["observations"]["events"]
+            cited = [f"{n} ({events[n - 1]['event']})" if n <= len(events) else f"{n} (out of range)"
+                     for n in proposal["cite"]]
+            lines.append(f"  Proposed citations {', '.join(cited) or 'none'} "
+                         f"| Requested {proposal['request']}")
     else:
         cites = proposal["cite"]
         n = max(cites)
@@ -160,20 +167,35 @@ def describe(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", type=int, choices=CASES, help="Inspect one request or omit for all")
+    parser.add_argument("--case", type=int, choices=CASES,
+                        help="Select one request (all by default with the script)")
     parser.add_argument("--view", choices=VIEWS, default="complete")
+    parser.add_argument("--model", type=Path, help="Use the pinned local GGUF for one --case")
     parser.add_argument("--json", action="store_true", help="Include opened evidence and proposals")
     args = parser.parse_args()
+    choose = scripted
+    method = "scripted"
+    if args.model:
+        if args.case is None:
+            parser.error("Select one --case for local inference.")
+        from .local import prepare
+        try:
+            choose = prepare(args.model)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            sys.exit("Review required. Check the pinned model, cached image and local Docker engine.")
+        method = "local"
+
     cases = [args.case] if args.case else CASES
     try:
-        results = [investigate(case, args.view, scripted) for case in cases]
+        results = [investigate(case, args.view, choose) for case in cases]
     except (OSError, ValueError):
         sys.exit("Review required. Check the original shop recordings.")
     if args.json:
-        report = {"investigator": "scripted", "view": args.view, "results": results}
+        report = {"investigator": method, "view": args.view, "results": results}
         print(json.dumps(report, indent=2))
     else:
-        print(f"Recorded shop agent | Scripted investigator | {args.view} evidence\n")
+        label = "Local model" if method == "local" else "Scripted"
+        print(f"Recorded shop agent | {label} investigator | {args.view} evidence\n")
         print("\n\n".join(map(describe, results)))
     if any(row["failure"] for row in results):
         sys.exit(1)

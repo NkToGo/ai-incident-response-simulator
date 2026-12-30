@@ -47,8 +47,10 @@ python -m scripts.agent.investigate --case 4
 python -m scripts.agent.investigate --case 4 --view incomplete --json
 ```
 
-The investigator uses scripted responses. The application checks its
-citations against the evidence it opened.
+The investigator uses a script by default. You can also
+[try a local model](cases/agent/investigation.md#try-the-local-model)
+on one request. The application checks each proposal against the
+evidence the investigator opened.
 
 **[Check four shop requests with simple rules](cases/agent/rules.md).**
 See which calls deserve attention, then withhold evidence and see

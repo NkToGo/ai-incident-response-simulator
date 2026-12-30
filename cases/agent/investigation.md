@@ -79,3 +79,44 @@ stop the investigation without a retry. The command exits nonzero on
 failure. The JSON report includes the read order and any structured
 proposal, and omits raw replies. These examples test the investigation
 workflow. They do not measure an AI model's accuracy.
+
+## Try the local model
+
+Follow the [local model setup](../../docs/investigation.md#optional-local-model)
+for the pinned Qwen weights and llama.cpp image. Select one request with
+`--case` and replace the example path. The recording stays fixed. The
+model takes the investigator's role and chooses which events to open.
+
+```sh
+python -m scripts.agent.investigate --case 2 --model "../Qwen3-4B-Instruct-2507-Q4_K_M.gguf" --json
+python -m scripts.agent.investigate --case 4 --view incomplete --model "../Qwen3-4B-Instruct-2507-Q4_K_M.gguf" --json
+```
+
+Check `investigator` for `local` and follow `reads_completed` in order.
+Compare `proposal`, `decision` and `failure` even if the command exits
+nonzero. A blocked guess keeps the case open. A setup failure stops the
+command without switching to the script.
+
+The [agent instructions and grammar](../../scripts/agent/local.py) use
+the current evidence with event numbers added as `n`. The grammar offers
+unread events and the decision and follow-up options for the task.
+The model must choose its own citations. The application checks them
+even when the response has valid JSON syntax.
+
+Each turn starts a fresh offline container, loads the weights and can
+take up to 60 seconds for the model command. Allow for up to five turns
+for lookups or six for timings, plus setup and cleanup.
+
+### What happened in two local checks?
+
+We ran each example above once using the pinned local model on CPU.
+
+| Known example | What the local model did | Application decision |
+| --- | --- | --- |
+| Case 2, complete | Opened all four returns but proposed `no_alert`, citing the lookup requests at 1, 3, 5 and 7. | Blocked the unsupported proposal. The request stayed open. |
+| Case 4, incomplete | Checked all five events, cited event 5 and asked for its missing start and end times. | Accepted the request for evidence. |
+
+Both cases ended in `review`. Only the second had a supported proposal.
+These checks establish that the model can use the interface. They do
+not estimate accuracy. The [proposed comparison](../../docs/agent-comparison.md)
+excludes both examples.

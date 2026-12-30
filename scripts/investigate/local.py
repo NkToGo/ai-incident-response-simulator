@@ -44,7 +44,16 @@ def grammar(seen):
             + "\n" + FINISH)
 
 
+def checkout_turn(observations):
+    return SYSTEM, observations, grammar(json.loads(observations))
+
+
 def prepare(model):
+    return prepare_runner(model, "checkout", checkout_turn)
+
+
+def prepare_runner(model, task, turn):
+    """Share the pinned, isolated runtime across the two investigation tasks."""
     path = Path(model).resolve(strict=True)
     if not path.is_file() or "," in str(path):
         raise ValueError("Expected a single local model file.")
@@ -59,9 +68,10 @@ def prepare(model):
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
     def choose(observations):
-        prompt = (f"<|im_start|>system\n{SYSTEM}<|im_end|>\n"
-                  f"<|im_start|>user\n{observations}<|im_end|>\n<|im_start|>assistant\n")
-        name = "checkout-read-" + uuid.uuid4().hex
+        system, data, actions = turn(observations)
+        prompt = (f"<|im_start|>system\n{system}<|im_end|>\n"
+                  f"<|im_start|>user\n{data}<|im_end|>\n<|im_start|>assistant\n")
+        name = task + "-read-" + uuid.uuid4().hex
         command = [
             *docker, "run", "--rm", "-i", "--name", name, "--pull", "never",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
@@ -69,11 +79,11 @@ def prepare(model):
             "--memory", "6g", "--cpus", "6", "--tmpfs", "/tmp:rw,noexec,size=16m",
             "--mount", f"type=bind,src={path},dst=/model.gguf,readonly",
             "--entrypoint", "/bin/sh", IMAGE, "-ec",
-            'cat > /tmp/input && exec /app/llama-completion -f /tmp/input "$@"', "checkout",
+            'cat > /tmp/input && exec /app/llama-completion -f /tmp/input "$@"', task,
             "-m", "/model.gguf", "--offline", "--no-display-prompt", "--no-conversation",
             "--no-warmup", "--no-escape", "--simple-io",
             "-t", "6", "-c", "4096", "-n", "96", "--temp", "0", "--seed", "42",
-            "--grammar", grammar(json.loads(observations)),
+            "--grammar", actions,
         ]
         try:
             result = subprocess.run(command, input=prompt.encode(), capture_output=True,
