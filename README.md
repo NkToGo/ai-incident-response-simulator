@@ -125,6 +125,7 @@ python scripts/verify_baseline.py
 python scripts/verify_incident.py --log-only
 python scripts/verify_incident.py
 python -m scripts.verify_comparison
+python -m scripts.agent.verify_scoring
 python -m unittest discover -s tests -v
 ```
 

@@ -1,5 +1,6 @@
 """Build request-local observations from the four recorded shop tasks."""
 
+from copy import deepcopy
 import hashlib
 import json
 
@@ -14,6 +15,27 @@ RECORDINGS = {
     PAIR[1]: "a9b4d5db7e850b14e4ccf7ace467ca95b9efd079f518718027791b81c7b481fc",
 }
 VIEWS = ("complete", "incomplete", "conflict")
+
+
+def split_details(observations):
+    """Give each method the same initial events and one optional record per read."""
+    seen = deepcopy(observations)
+    checks = {}
+    for n, row in enumerate(seen["events"], 1):
+        if "elapsed_us" in seen:
+            checks[n] = {"span": row.pop("span", None)}
+        elif row["event"] == "completed":
+            checks[n] = {key: row.pop(key) for key in ("call", "tool", "items")}
+    return seen, checks
+
+
+def open_detail(seen, checks, n):
+    """Reveal a return or interval once. A missing interval becomes explicit on read."""
+    if type(n) is not int or n not in checks:
+        raise ValueError("Unavailable or repeated event number.")
+    event = seen["events"][n - 1]
+    event.update(checks.pop(n))
+    return event
 
 
 def read_recording(path, digest):

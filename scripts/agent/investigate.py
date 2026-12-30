@@ -8,9 +8,9 @@ import sys
 import time
 
 from . import unique_fields
-from .evidence import RECORDINGS, VIEWS, project, read_recording
-from .proposals import structured, supported
-from .rules import SLOW_US
+from .evidence import RECORDINGS, VIEWS, open_detail, project, read_recording, split_details
+from .proposals import adjudicate
+from .timing import SLOW_US
 
 
 CASES = dict(enumerate(RECORDINGS, 1))
@@ -20,13 +20,7 @@ def open_request(case, view):
     """Validate all source links, then set aside the optional fields of this copy."""
     path = CASES[case]
     record = read_recording(path, RECORDINGS[path])
-    seen = project(record, view)
-    checks = {}
-    for n, row in enumerate(seen["events"], 1):
-        if "elapsed_us" in seen:
-            checks[n] = {"span": row.pop("span", None)}
-        elif row["event"] == "completed":
-            checks[n] = {key: row.pop(key) for key in ("call", "tool", "items")}
+    seen, checks = split_details(project(record, view))
     return record["request"], seen, checks
 
 
@@ -39,7 +33,8 @@ def investigate(case, view, choose):
               "decision": "review", "unsupported": False}
 
     def finish(failure=None):
-        result["failure"] = failure
+        if failure:
+            result["failure"] = failure
         result["elapsed_ms"] = (time.perf_counter_ns() - started) / 1_000_000
         return result
 
@@ -61,21 +56,16 @@ def investigate(case, view, choose):
         if "read" in action:
             result["reads_requested"] += 1
             n = action["read"]
-            if action.keys() != {"read"} or type(n) is not int or n not in checks:
+            if action.keys() != {"read"}:
                 return finish("denied read")
-            seen["events"][n - 1].update(checks.pop(n))
+            try:
+                open_detail(seen, checks, n)
+            except ValueError:
+                return finish("denied read")
             result["reads_completed"].append(n)
             continue
 
-        if not structured(action):
-            return finish("invalid action")
-        result["proposal"] = action
-        if not supported(action, seen):
-            if action["decision"] == "review":
-                return finish("invalid referral")
-            result["unsupported"] = True
-            return finish("unsupported diagnosis")
-        result["decision"] = action["decision"]
+        result.update(adjudicate(action, seen))
         return finish()
 
 

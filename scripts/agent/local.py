@@ -5,7 +5,7 @@ import json
 from scripts.investigate.local import prepare_runner
 
 from .proposals import MAX_EVENTS
-from .rules import SLOW_US
+from .timing import SLOW_US
 
 
 ROLE = """You are the read-only investigator of one recorded shop agent request.

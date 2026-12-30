@@ -12,6 +12,7 @@ from . import CAPTURE_SECONDS, EXAMPLE, NAMES, SUGGESTIONS, replay, unique_field
 
 PAIR = (EXAMPLE.with_name("timing-a.json"), EXAMPLE.with_name("timing-b.json"))
 TURNS = ("requested", "completed", "requested", "completed", "answered")
+SLOW_US = 500_000
 
 
 def request_id(record):

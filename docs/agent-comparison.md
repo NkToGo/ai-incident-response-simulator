@@ -9,6 +9,34 @@ tool, leave the case open or dismiss an alert.
 requests, their altered views and the [scripted walkthrough](../cases/agent/investigation.md)
 are development material. Exclude them and all setup probes from scoring.
 
+## Check the scoring offline
+
+From the repository root, run the following command with Python 3.10 or later.
+
+```sh
+python -m scripts.agent.verify_scoring
+```
+
+The [checker](../scripts/agent/verify_scoring.py) runs the rules and a
+**scripted investigator** on the four known requests in all three views.
+It compares each proposal with a separate reference and exits nonzero
+on a mismatch. It never loads a model. The two
+[local model checks](../cases/agent/investigation.md#what-happened-in-two-local-checks)
+stay outside this exercise.
+
+Read the last two columns as event numbers in inspection order. A dash
+means no optional record was opened. In case 2 with incomplete evidence,
+the rule inspects returns 2, 4 and 6. The script starts at the end and
+immediately sees a pending lookup at 7. Both cite 7 and ask for its
+return. In case 4 with incomplete evidence, opening event 5 counts as
+an inspection even though the interval is unavailable.
+
+The [scorer](../scripts/agent/scoring.py) reconstructs the evidence
+from the original projection and the recorded reads. A mismatched
+request, duplicate completed read or unexplained observation stops
+the check. A denied read during an investigation is a recorded failure.
+It counts as a request and leaves the completed read count unchanged.
+
 ## Cases and order
 
 Use ten new synthetic requests, one per condition. Construct these
@@ -38,12 +66,11 @@ the same optional fields. Check the input digest before each attempt.
 
 ## Evidence and limits
 
-- Let the rules inspect records in their normal order. Count each optional
-  record inspected, including an unavailable one. Before freezing, give
-  the rules structured follow-up codes and include the terminal event
-  they already check in their repetition citations. Keep their thresholds
-  unchanged. Apply the same [evidence checks](../scripts/agent/proposals.py)
-  to both methods. Never repair a proposal after the attempt.
+- The rules inspect records in event order and stop at the first gap
+  or conflict. They cite the terminal event for a repetition finding
+  and use the same follow-up codes as the investigator. Apply the same
+  [evidence checks](../scripts/agent/proposals.py) to both methods.
+  Never repair a proposal after the attempt.
 - Allow at most one read per return or interval, four for lookups or
   five for timing, followed by one proposal. Keep automatic source
   validation separate from these reads. Count the model's actual tool

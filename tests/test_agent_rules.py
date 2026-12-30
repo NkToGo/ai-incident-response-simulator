@@ -82,7 +82,7 @@ class RepetitionTests(unittest.TestCase):
 
     def test_unchanged_results_after_both_products_count(self):
         self.assertEqual(repetition(observations(EXAMPLE))["decision"], "no_alert")
-        self.assertEqual(repetition(self.seen)["cite"], [2, 4, 6, 8])
+        self.assertEqual(repetition(self.seen)["cite"], [2, 4, 6, 8, 9])
         # A single refresh followed by an answer stays under the rule's threshold.
         self.seen["events"] = self.events[:6] + [{"event": "answered"}]
         self.assertEqual(repetition(self.seen)["decision"], "no_alert")

@@ -11,7 +11,7 @@ make no changes to the shop.
 | Request | Check | Evidence | Next step |
 | --- | --- | --- | --- |
 | [`5dafc2ae2346`](comparison.json) | Repetition | Events 2 and 4 returned lists for different products. The agent answered at 5. | No repetition alert. |
-| [`b784d79c5e0e`](comparison-b.json) | Repetition | Event 6 returned the same items as 2. Event 8 repeated 4. | Check why the agent kept asking after both lists arrived. |
+| [`b784d79c5e0e`](comparison-b.json) | Repetition | Event 6 returned the same items as 2. Event 8 repeated 4. The agent stopped at 9. | Check why the agent kept asking after both lists arrived. |
 | [`ff65aa7b47f8`](timing-a.json) | Timing | The whole request took 127.194 ms. | No timing alert. |
 | [`7ea310657cb1`](timing-b.json) | Timing | The final model call at event 5 took 1,002.066 ms of 1,090.671 ms. | Inspect that model call first. |
 
@@ -55,11 +55,22 @@ The following views change only copies of the observations.
 | `incomplete` | Stop at the last lookup request | Remove the final interval but keep the handler duration |
 | `conflict` | Link the last return to the first call again | End the final interval one microsecond after the handler returned |
 
-With `--json`, compare `observations` with `finding`. Event numbers start
-at 1 within each request. The `call` field points to the event that
-requested the lookup. The rules see only observations. The application
-attaches the request ID for tracing the finding back to its source.
-A `review` finding asks for a specific check and exits successfully.
+With `--json`, compare `inspections` with `finding.cite`. Event numbers
+start at 1 within each request. The `call` field points to the event that
+requested the lookup. The application attaches the request ID after the
+rule runs.
+
+The repetition rule opens four returns in the second request. It also
+cites event 9 because the outcome was visible from the start. In the
+last request, the timing rule inspects all five intervals but cites
+only the call that explains most of the delay.
+
+`finding.follow_up` gives the engineer advice. The separate
+`proposal.request` names evidence needed to resolve a gap or conflict.
+It is `none` for a supported diagnosis or a clear result. The application
+checks the proposal against the opened records before releasing a decision.
+A supported referral exits successfully. A blocked proposal exits nonzero.
+See [how the scoring checks work](../../docs/agent-comparison.md#check-the-scoring-offline).
 
 ## How the rules decide
 

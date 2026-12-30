@@ -1,8 +1,7 @@
 """Check a proposed finding against opened events in one shop request."""
 
 from . import MAX_CALLS, TOOL
-from .rules import SLOW_US
-from .timing import TURNS, span_bounds, total
+from .timing import SLOW_US, TURNS, span_bounds, total
 
 
 DECISIONS = ("no_alert", "repeated_lookups", "slow_model", "slow_tool", "review")
@@ -12,7 +11,7 @@ MAX_EVENTS = MAX_CALLS * 2 + 1
 
 def structured(action):
     """Only keep bounded, typed proposals. Never retain arbitrary reply text."""
-    return (action.keys() == {"decision", "cite", "request"}
+    return (isinstance(action, dict) and action.keys() == {"decision", "cite", "request"}
             and action["decision"] in DECISIONS and action["request"] in REQUESTS
             and isinstance(action["cite"], list) and len(action["cite"]) <= MAX_EVENTS
             and all(type(n) is int and 1 <= n <= MAX_EVENTS for n in action["cite"]))
@@ -101,3 +100,17 @@ def supported(proposal, seen):
         return referral(seen, proposal["request"], cites)
     check = lookup_support if "products" in seen else time_support
     return proposal["request"] == "none" and check(seen, proposal["decision"], cites)
+
+
+def adjudicate(action, seen):
+    """Apply the same release checks to direct rule findings and investigator proposals."""
+    if not structured(action):
+        return {"proposal": None, "decision": "review", "unsupported": False,
+                "failure": "invalid action"}
+    valid = supported(action, seen)
+    unsupported = not valid and action["decision"] != "review"
+    failure = None
+    if not valid:
+        failure = "unsupported diagnosis" if unsupported else "invalid referral"
+    return {"proposal": action, "decision": action["decision"] if valid else "review",
+            "unsupported": unsupported, "failure": failure}
