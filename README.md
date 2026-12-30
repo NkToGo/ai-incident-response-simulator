@@ -38,6 +38,18 @@ for the evidence checks and limits.
 
 ## Is the shop agent stuck?
 
+**[Follow a read-only investigation](cases/agent/investigation.md).**
+The shopper waited over a second. Can the investigator tell which
+call took the time when the last measurement is missing?
+
+```sh
+python -m scripts.agent.investigate --case 4
+python -m scripts.agent.investigate --case 4 --view incomplete --json
+```
+
+The investigator uses scripted responses. The application checks its
+citations against the evidence it opened.
+
 **[Check four shop requests with simple rules](cases/agent/rules.md).**
 See which calls deserve attention, then withhold evidence and see
 what the engineer needs to check next.

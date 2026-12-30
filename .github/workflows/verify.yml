@@ -36,6 +36,11 @@ jobs:
           python3 -m scripts.agent.rules
           python3 -m scripts.agent.rules --view incomplete
           python3 -m scripts.agent.rules --view conflict
+      - name: Exercise the read-only investigator with scripted responses
+        run: |
+          python3 -m scripts.agent.investigate
+          python3 -m scripts.agent.investigate --view incomplete
+          python3 -m scripts.agent.investigate --view conflict
       - name: Build and exercise the offline replay
         run: |
           python3 -m scripts.replay
