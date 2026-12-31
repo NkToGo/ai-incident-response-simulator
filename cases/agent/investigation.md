@@ -119,4 +119,5 @@ We ran each example above once using the pinned local model on CPU.
 Both cases ended in `review`. Only the second had a supported proposal.
 These checks establish that the model can use the interface. They do
 not estimate accuracy. The [frozen comparison](../../docs/agent-comparison.md)
-excludes both examples.
+excludes both examples. See the [results on ten separate requests](results.md)
+for the comparison with the rules.

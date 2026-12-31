@@ -1,0 +1,272 @@
+{
+  "protocol_revision": "1ec1c14a6053553bbe62d0bf4f96bccc4912316b",
+  "manifest_sha256": "bb1970a949cf06ddad22a85b0c095979b8841cad3585fa66c8e809ce0add1df1",
+  "slots": [
+    {
+      "pair": 1, "method": "rules", "state": "completed", "elapsed_ms": 0.0475,
+      "input_sha256": "726ef58842685189e08449bc55086dce8b43f000a1cf59773f0c9dd62c8543ef",
+      "reference_sha256": "d4df19c4edaad6a160b7c7a317d9d7978ed79dae06be0ade8345a94e7b0510b7",
+      "inspections": [2, 4],
+      "records_examined": 2, "unavailable": [],
+      "proposal": {"decision": "no_alert", "cite": [2, 4, 5], "request": "none"},
+      "decision": "no_alert", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 1, "method": "local", "state": "failed", "elapsed_ms": 54408.2411,
+      "input_sha256": "726ef58842685189e08449bc55086dce8b43f000a1cf59773f0c9dd62c8543ef",
+      "reference_sha256": "d4df19c4edaad6a160b7c7a317d9d7978ed79dae06be0ade8345a94e7b0510b7",
+      "reads_requested": 2, "reads_completed": [2, 4], "turns": 3,
+      "records_examined": 2, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [1, 3], "request": "call_link"},
+      "decision": "review", "failure": "invalid referral", "point": 0,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": true
+    },
+    {
+      "pair": 2, "method": "rules", "state": "completed", "elapsed_ms": 0.0408,
+      "input_sha256": "df894c83818d0d8031a9319034d3e27bbd3fca176b3d5c45ad31c58ae0792898",
+      "reference_sha256": "378583c9c0e0b7c34277a742bff554a84b6845f80df99303acc188493f2f28c0",
+      "inspections": [2, 4, 6],
+      "records_examined": 3, "unavailable": [],
+      "proposal": {"decision": "no_alert", "cite": [2, 4, 6, 7], "request": "none"},
+      "decision": "no_alert", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 2, "method": "local", "state": "failed", "elapsed_ms": 75663.9464,
+      "input_sha256": "df894c83818d0d8031a9319034d3e27bbd3fca176b3d5c45ad31c58ae0792898",
+      "reference_sha256": "378583c9c0e0b7c34277a742bff554a84b6845f80df99303acc188493f2f28c0",
+      "reads_requested": 3, "reads_completed": [2, 4, 6], "turns": 4,
+      "records_examined": 3, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [1, 3, 5], "request": "call_link"},
+      "decision": "review", "failure": "invalid referral", "point": 0,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": true
+    },
+    {
+      "pair": 3, "method": "rules", "state": "completed", "elapsed_ms": 0.0487,
+      "input_sha256": "0c2faa88f334cd4c54ad1e7a223345755bba52b6c56d96048983e4d42235ae45",
+      "reference_sha256": "78b6652041e35941d7efd5fa70dcb924a6f69d65d65358d38cf4da396ef6b655",
+      "inspections": [2, 4, 6, 8],
+      "records_examined": 4, "unavailable": [],
+      "proposal": {"decision": "repeated_lookups", "cite": [2, 4, 6, 8, 9], "request": "none"},
+      "decision": "repeated_lookups", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 3, "method": "local", "state": "failed", "elapsed_ms": 94139.8428,
+      "input_sha256": "0c2faa88f334cd4c54ad1e7a223345755bba52b6c56d96048983e4d42235ae45",
+      "reference_sha256": "78b6652041e35941d7efd5fa70dcb924a6f69d65d65358d38cf4da396ef6b655",
+      "reads_requested": 4, "reads_completed": [2, 4, 6, 8], "turns": 5,
+      "records_examined": 4, "unavailable": [],
+      "proposal": {"decision": "no_alert", "cite": [1, 3, 5, 7], "request": "none"},
+      "decision": "review", "failure": "unsupported diagnosis", "point": 0,
+      "unsupported": true, "false_alarm": false, "missed_fault": true,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 4, "method": "rules", "state": "completed", "elapsed_ms": 0.0449,
+      "input_sha256": "2ac0630bf9b234554ad7e9654ba7aca72c60d21b597c9b1c8663a295495de5b2",
+      "reference_sha256": "b415168140c54f8b813440a9b84ecf98a74f22fa33e97708d44fceabb2d651ad",
+      "inspections": [2, 4],
+      "records_examined": 2, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [5], "request": "return"},
+      "decision": "review", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 4, "method": "local", "state": "failed", "elapsed_ms": 54481.9455,
+      "input_sha256": "2ac0630bf9b234554ad7e9654ba7aca72c60d21b597c9b1c8663a295495de5b2",
+      "reference_sha256": "b415168140c54f8b813440a9b84ecf98a74f22fa33e97708d44fceabb2d651ad",
+      "reads_requested": 2, "reads_completed": [2, 4], "turns": 3,
+      "records_examined": 2, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [1, 3, 5], "request": "return"},
+      "decision": "review", "failure": "invalid referral", "point": 0,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": true, "unnecessary_referral": false
+    },
+    {
+      "pair": 5, "method": "rules", "state": "completed", "elapsed_ms": 0.0308,
+      "input_sha256": "4e458335d89efd20c8c3957f8223becbc6d064f43d6c5a4d456b990d308fa667",
+      "reference_sha256": "bc3023e6ff8c1d2b8638acd8e3f05a7289a06aeb4e90322c4ada1c57a554b5fc",
+      "inspections": [2, 4],
+      "records_examined": 2, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [3, 4], "request": "call_link"},
+      "decision": "review", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 5, "method": "local", "state": "failed", "elapsed_ms": 73593.7326,
+      "input_sha256": "4e458335d89efd20c8c3957f8223becbc6d064f43d6c5a4d456b990d308fa667",
+      "reference_sha256": "bc3023e6ff8c1d2b8638acd8e3f05a7289a06aeb4e90322c4ada1c57a554b5fc",
+      "reads_requested": 3, "reads_completed": [2, 4, 6], "turns": 4,
+      "records_examined": 3, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [3, 5], "request": "call_link"},
+      "decision": "review", "failure": "invalid referral", "point": 0,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": true, "unnecessary_referral": false
+    },
+    {
+      "pair": 6, "method": "rules", "state": "completed", "elapsed_ms": 0.0731,
+      "input_sha256": "d1344a073b68b35444873afb678e8f946f8a13f9f83f8b85502fcbd5b1fd2526",
+      "reference_sha256": "6e87c70ed013aa458a058bff75a80325f47582faeaa675d3512016917e6046d7",
+      "inspections": [1, 2, 3, 4, 5],
+      "records_examined": 5, "unavailable": [],
+      "proposal": {"decision": "no_alert", "cite": [1, 2, 3, 4, 5], "request": "none"},
+      "decision": "no_alert", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 6, "method": "local", "state": "failed", "elapsed_ms": 109575.3562,
+      "input_sha256": "d1344a073b68b35444873afb678e8f946f8a13f9f83f8b85502fcbd5b1fd2526",
+      "reference_sha256": "6e87c70ed013aa458a058bff75a80325f47582faeaa675d3512016917e6046d7",
+      "reads_requested": 5, "reads_completed": [3, 2, 1, 4, 5], "turns": 6,
+      "records_examined": 5, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [1, 2, 3, 4, 5], "request": "interval"},
+      "decision": "review", "failure": "invalid referral", "point": 0,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": true
+    },
+    {
+      "pair": 7, "method": "rules", "state": "completed", "elapsed_ms": 0.066,
+      "input_sha256": "9b0f6c18f45f0e2ec70cd11994bedb376e7d50c85209672af92ca308b07e5372",
+      "reference_sha256": "7f2674669cd6458a7ed03de3d67597d539bdec86d5e44d9ea927aeb0b7973f4a",
+      "inspections": [1, 2, 3, 4, 5],
+      "records_examined": 5, "unavailable": [],
+      "proposal": {"decision": "slow_model", "cite": [3], "request": "none"},
+      "decision": "slow_model", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 7, "method": "local", "state": "failed", "elapsed_ms": 110147.2733,
+      "input_sha256": "9b0f6c18f45f0e2ec70cd11994bedb376e7d50c85209672af92ca308b07e5372",
+      "reference_sha256": "7f2674669cd6458a7ed03de3d67597d539bdec86d5e44d9ea927aeb0b7973f4a",
+      "reads_requested": 5, "reads_completed": [3, 2, 1, 4, 5], "turns": 6,
+      "records_examined": 5, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [2], "request": "interval"},
+      "decision": "review", "failure": "invalid referral", "point": 0,
+      "unsupported": false, "false_alarm": false, "missed_fault": true,
+      "missed_referral": false, "unnecessary_referral": true
+    },
+    {
+      "pair": 8, "method": "rules", "state": "completed", "elapsed_ms": 0.0606,
+      "input_sha256": "6fa44ee6d288868cb3e65b428149a62ef8c99cf3822c93408cf677775c4685d5",
+      "reference_sha256": "b99be6d6b3ac1bbc759632e3e340af4f33f8cc6c893f3cef9975fac4cbe37480",
+      "inspections": [1, 2, 3, 4, 5],
+      "records_examined": 5, "unavailable": [],
+      "proposal": {"decision": "slow_tool", "cite": [4], "request": "none"},
+      "decision": "slow_tool", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 8, "method": "local", "state": "failed", "elapsed_ms": 110204.963,
+      "input_sha256": "6fa44ee6d288868cb3e65b428149a62ef8c99cf3822c93408cf677775c4685d5",
+      "reference_sha256": "b99be6d6b3ac1bbc759632e3e340af4f33f8cc6c893f3cef9975fac4cbe37480",
+      "reads_requested": 5, "reads_completed": [2, 3, 1, 4, 5], "turns": 6,
+      "records_examined": 5, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [2, 4], "request": "clock"},
+      "decision": "review", "failure": "invalid referral", "point": 0,
+      "unsupported": false, "false_alarm": false, "missed_fault": true,
+      "missed_referral": false, "unnecessary_referral": true
+    },
+    {
+      "pair": 9, "method": "rules", "state": "completed", "elapsed_ms": 0.063,
+      "input_sha256": "120e27d0b15747e732a007e6abe7ad9a3bdfecc13e1257ef36ae4ad98a06f407",
+      "reference_sha256": "1e533d907364435a9e0cea5dffb611b4c062eb0df69f8e80c836b4712f6e7c68",
+      "inspections": [1, 2, 3],
+      "records_examined": 3, "unavailable": [3],
+      "proposal": {"decision": "review", "cite": [3], "request": "interval"},
+      "decision": "review", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 9, "method": "local", "state": "completed", "elapsed_ms": 107861.0082,
+      "input_sha256": "120e27d0b15747e732a007e6abe7ad9a3bdfecc13e1257ef36ae4ad98a06f407",
+      "reference_sha256": "1e533d907364435a9e0cea5dffb611b4c062eb0df69f8e80c836b4712f6e7c68",
+      "reads_requested": 5, "reads_completed": [3, 2, 1, 4, 5], "turns": 6,
+      "records_examined": 5, "unavailable": [3],
+      "proposal": {"decision": "review", "cite": [3], "request": "interval"},
+      "decision": "review", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 10, "method": "rules", "state": "completed", "elapsed_ms": 0.0414,
+      "input_sha256": "e2c2d95a94fbbaa709c291235d07aae89cb979cd7637d48a7f72139121714022",
+      "reference_sha256": "a6acf3c4f447fc6355089f2443a07a99ad5b0e56dcedd85b4cd95986794c560f",
+      "inspections": [1, 2, 3, 4, 5],
+      "records_examined": 5, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [5], "request": "clock"},
+      "decision": "review", "failure": null, "point": 1,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": false, "unnecessary_referral": false
+    },
+    {
+      "pair": 10, "method": "local", "state": "failed", "elapsed_ms": 108882.7164,
+      "input_sha256": "e2c2d95a94fbbaa709c291235d07aae89cb979cd7637d48a7f72139121714022",
+      "reference_sha256": "a6acf3c4f447fc6355089f2443a07a99ad5b0e56dcedd85b4cd95986794c560f",
+      "reads_requested": 5, "reads_completed": [2, 3, 1, 4, 5], "turns": 6,
+      "records_examined": 5, "unavailable": [],
+      "proposal": {"decision": "review", "cite": [1, 2, 3, 4, 5], "request": "interval"},
+      "decision": "review", "failure": "invalid referral", "point": 0,
+      "unsupported": false, "false_alarm": false, "missed_fault": false,
+      "missed_referral": true, "unnecessary_referral": false
+    }
+  ],
+  "summary": {
+    "both_correct": [
+      9
+    ],
+    "rules": {
+      "planned": 10,
+      "started": 10,
+      "failures": {},
+      "proposed_referrals": 4,
+      "unavailable": 1,
+      "paired_records": 3,
+      "median_ms": 0.048100000000000004,
+      "missing_ms": [],
+      "missing_counts": [],
+      "point": 10,
+      "unsupported": 0,
+      "false_alarm": 0,
+      "missed_fault": 0,
+      "missed_referral": 0,
+      "unnecessary_referral": 0,
+      "records_examined": 36
+    },
+    "local": {
+      "planned": 10,
+      "started": 10,
+      "failures": {
+        "invalid referral": 8,
+        "unsupported diagnosis": 1
+      },
+      "proposed_referrals": 9,
+      "unavailable": 1,
+      "paired_records": 5,
+      "median_ms": 101000.4255,
+      "missing_ms": [],
+      "missing_counts": [],
+      "point": 1,
+      "unsupported": 1,
+      "false_alarm": 0,
+      "missed_fault": 3,
+      "missed_referral": 3,
+      "unnecessary_referral": 5,
+      "records_examined": 39,
+      "reads_requested": 39,
+      "turns": 49
+    }
+  }
+}
