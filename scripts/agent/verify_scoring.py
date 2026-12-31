@@ -2,8 +2,8 @@
 
 import sys
 
-from .evidence import RECORDINGS, VIEWS, project, read_recording
-from .investigate import CASES, investigate, scripted
+from .evidence import VIEWS
+from .investigate import CASES, investigate, load_request, scripted
 from .rules import apply_rule
 from .scoring import score
 
@@ -32,26 +32,27 @@ def numbers(values):
     return ",".join(map(str, values)) or "-"
 
 
+def examples():
+    for view in VIEWS:
+        for case, (decision, cite, request) in zip(CASES, EXAMPLES[view], strict=True):
+            yield case, view, {"decision": decision, "cite": cite.copy(), "request": request}
+
+
 def verify():
     lines = ["Development examples | Rules and scripted investigator | No model calls",
              "Case  View        Decision          Request     Cited      Rule checks  Script reads"]
-    for view in VIEWS:
-        for case, (decision, cite, request) in zip(CASES, EXAMPLES[view], strict=True):
-            path = CASES[case]
-            record = read_recording(path, RECORDINGS[path])
-            observations = project(record, view)
-            rule = {"request": record["request"], **apply_rule(observations)}
-            script = investigate(case, view, scripted)
-            reference = {"decision": decision, "cite": cite, "request": request}
-            for method, result in (("rules", rule), ("script", script)):
-                metrics = score(result, reference, request_id=record["request"],
-                                observations=observations)
-                if not metrics["point"]:
-                    raise ValueError(f"Check {method} for case {case}, {view} evidence.")
-            proposal = rule["proposal"]
-            lines.append(f"{case:>4}  {view:<10}  {rule['decision']:<16}  "
-                         f"{proposal['request']:<10}  {numbers(proposal['cite']):<9}  "
-                         f"{numbers(rule['inspections']):<11}  {numbers(script['reads_completed'])}")
+    for case, view, reference in examples():
+        request, observations = load_request(case, view)
+        rule = {"request": request, **apply_rule(observations)}
+        script = investigate(case, view, scripted)
+        for method, result in (("rules", rule), ("script", script)):
+            metrics = score(result, reference, request_id=request, observations=observations)
+            if not metrics["point"]:
+                raise ValueError(f"Check {method} for case {case}, {view} evidence.")
+        proposal = rule["proposal"]
+        lines.append(f"{case:>4}  {view:<10}  {rule['decision']:<16}  "
+                     f"{proposal['request']:<10}  {numbers(proposal['cite']):<9}  "
+                     f"{numbers(rule['inspections']):<11}  {numbers(script['reads_completed'])}")
     return "\n".join(lines)
 
 

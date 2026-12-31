@@ -52,6 +52,14 @@ The investigator uses a script by default. You can also
 on one request. The application checks each proposal against the
 evidence the investigator opened.
 
+**[Compare the rules and script offline](docs/agent-comparison.md#rehearse-the-comparison).**
+See how many records each opened before asking for the same missing
+evidence. The rehearsal uses only the four known requests.
+
+```sh
+python -m scripts.agent.compare
+```
+
 **[Check four shop requests with simple rules](cases/agent/rules.md).**
 See which calls deserve attention, then withhold evidence and see
 what the engineer needs to check next.

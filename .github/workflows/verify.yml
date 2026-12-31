@@ -42,7 +42,9 @@ jobs:
           python3 -m scripts.agent.investigate --view incomplete
           python3 -m scripts.agent.investigate --view conflict
       - name: Verify evidence accounting and scoring on known requests
-        run: python3 -m scripts.agent.verify_scoring
+        run: |
+          python3 -m scripts.agent.verify_scoring
+          python3 -m scripts.agent.compare
       - name: Build and exercise the offline replay
         run: |
           python3 -m scripts.replay

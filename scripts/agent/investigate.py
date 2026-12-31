@@ -16,17 +16,24 @@ from .timing import SLOW_US
 CASES = dict(enumerate(RECORDINGS, 1))
 
 
-def open_request(case, view):
-    """Validate all source links, then set aside the optional fields of this copy."""
+def load_request(case, view):
+    """Validate all source links before either method receives a snapshot."""
     path = CASES[case]
     record = read_recording(path, RECORDINGS[path])
-    seen, checks = split_details(project(record, view))
-    return record["request"], seen, checks
+    return record["request"], project(record, view)
+
+
+def open_request(case, view):
+    request, observations = load_request(case, view)
+    return request, *split_details(observations)
 
 
 def investigate(case, view, choose):
+    return investigate_snapshot(*open_request(case, view), choose)
+
+
+def investigate_snapshot(request, seen, checks, choose, *, record_interrupt=False):
     """Give the responder one JSON snapshot per turn. Only new reads can add turns."""
-    request, seen, checks = open_request(case, view)
     started = time.perf_counter_ns()
     result = {"request": request, "observations": seen, "reads_requested": 0,
               "reads_completed": [], "turns": 0, "proposal": None,
@@ -45,6 +52,10 @@ def investigate(case, view, choose):
             if not isinstance(reply, str) or len(reply) > 512:
                 return finish("invalid action")
             action = json.loads(reply, object_pairs_hook=unique_fields)
+        except KeyboardInterrupt:
+            if not record_interrupt:
+                raise
+            return finish("interrupted")
         except (TimeoutError, subprocess.TimeoutExpired):
             return finish("timeout")
         except (OSError, subprocess.SubprocessError, RuntimeError, StopIteration):

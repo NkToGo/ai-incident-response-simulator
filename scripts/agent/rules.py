@@ -131,8 +131,11 @@ def timing(observations, inspect=None):
 
 
 def apply_rule(observations):
+    return check_snapshot(*split_details(observations))
+
+
+def check_snapshot(seen, checks):
     """Open optional records at the point of use, independently of the final citations."""
-    seen, checks = split_details(observations)
     inspections = []
 
     def inspect(n):
