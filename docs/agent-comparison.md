@@ -1,13 +1,50 @@
-# Proposed comparison for shop agent incidents
+# Comparing investigations of shop agent incidents
 
 Can a local investigator match the [simple rules](../cases/agent/rules.md)
 on supported decisions and spot missing evidence after inspecting fewer
 records? An engineer needs to know when to investigate the model, check a
 tool, leave the case open or dismiss an alert.
 
-**Status — proposed.** The ten-case evaluation has not run. The four published
-requests, their altered views and the [scripted walkthrough](../cases/agent/investigation.md)
-are development material. Exclude them and all setup probes from the evaluation.
+**The ten-case protocol is frozen.** The [manifest](../cases/agent/protocol.json)
+records the methods, limits and ordered hashes for ten new synthetic requests.
+It contains no results. The four published recordings, their altered views,
+the [scripted walkthrough](../cases/agent/investigation.md) and all setup
+checks are excluded from the evaluation.
+
+## Verify the protocol
+
+From the repository root, use Python 3.10 or later.
+
+```sh
+python -m scripts.agent.verify_protocol
+```
+
+The [verifier](../scripts/agent/verify_protocol.py) checks the manifest,
+the protocol text and the source files for both methods. This works
+offline without the reserved cases, Docker or model weights. A successful
+check establishes which comparison was specified. It cannot establish
+what either method would decide.
+
+The methods come from revision `39aa4a942963f3b21f4161f58d83a7583ab0a1b0`.
+The manifest pins the evidence reader, rules, investigator, prompt and
+grammar, local runtime adapter, scoring and reporting code from that
+revision. It also names the exact weights and CPU image. The test host
+and engine were recorded separately before measurement.
+
+Each pair has separate SHA-256 hashes for its input and reference.
+Each file includes the pair number and a fresh random value (a nonce).
+This keeps a short list of likely answers from serving as a lookup
+table for the published hashes. Hash the UTF-8 bytes with LF line
+endings. Preserve field order because it affects the investigator's
+input. For duplicate detection, ignore field order and compare only
+the projected observations.
+
+With the reserved files available, add `--bundle DIRECTORY` to check
+`inputs/01.json` through `inputs/10.json` and the matching files under
+`references/`. The check rejects substitutions, reordered pairs and
+matches to the twelve development views. It reports no case contents
+and runs neither method. Only the observations enter an investigation.
+The scorer uses the separate reference after the decision.
 
 ## Rehearse the comparison
 
@@ -80,13 +117,12 @@ request, duplicate completed read or unexplained observation stops
 the check. A denied read during an investigation is a recorded failure.
 It counts as a request and leaves the completed read count unchanged.
 
-## Proposed cases and order
+## Cases and order
 
-Use ten new synthetic requests, one per condition. Construct these
-separately from the development examples. Vary the lookup order, call
-durations and placement of delays within the supported serial task.
-Include a slow tool to check whether the investigator can distinguish
-tool time from model time.
+The ten synthetic requests vary lookup order, call durations and the
+location of delays within the serial task. A slow tool tests whether
+the investigator can distinguish tool time from model time. The
+timings are constructed examples, independent of the recorded requests.
 
 | Pair | Condition | Required response |
 | --- | --- | --- |
@@ -106,15 +142,12 @@ For a timing diagnosis, require a single call of at least 500 ms taking
 more than half the total, with less than 500 ms outside the calls.
 Keep all other evidence consistent so each referral has a single cause.
 
-Before running either method, record the exact revision, host, Python
-and container runtime versions. Freeze the code, model, image, prompt,
-grammar, limits and scoring below. Seal the ordered input digests and
-a separate reference for each case with its required decision, citations
-and follow-up. Derive the references from how the cases were constructed.
-Reject duplicate inputs after removing identifiers, including matches
-to development views. Keep the fixtures closed during development.
-Pass neither method the references, generator settings, case labels or
-the other method's results.
+Each request starts with a valid sequence of calls and matching returns.
+The original sequences were validated before introducing a gap or
+conflict in a copy. The construction of each case determined its
+required decision, citations and follow-up independently of either
+method. Keep references, generator settings, pair numbers, case labels
+and previous results out of both methods' inputs.
 
 Run each pair once on the same host, rules first and then the local
 investigator. Use fresh state for each attempt. That gives **20 attempts**,
@@ -122,6 +155,15 @@ ten per method. Both receive the same validated projection and access to
 the same optional fields. Check the input and reference digests and
 the fixed conditions before each attempt. A setup failure before the
 first dispatch leaves all 20 slots unstarted. Never substitute the script.
+
+For each slot, split a fresh copy with [`split_details`](../scripts/agent/evidence.py).
+Dispatch to [`check_snapshot`](../scripts/agent/rules.py) for the rules
+or [`investigate_snapshot`](../scripts/agent/investigate.py) for the
+investigator. Both start with the same events and available reads. Only the application
+holds the unopened records. The local responder receives a JSON snapshot
+on each turn. Apply [`score`](../scripts/agent/scoring.py) to the result
+using the original projection and that pair's reference. Persist the
+result before starting another slot.
 
 ## Evidence and limits
 

@@ -45,6 +45,8 @@ jobs:
         run: |
           python3 -m scripts.agent.verify_scoring
           python3 -m scripts.agent.compare
+      - name: Verify the frozen shop agent comparison protocol offline
+        run: python3 -m scripts.agent.verify_protocol
       - name: Build and exercise the offline replay
         run: |
           python3 -m scripts.replay

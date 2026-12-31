@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "method_revision": "39aa4a942963f3b21f4161f58d83a7583ab0a1b0",
+  "methods": [
+    "rules",
+    "local"
+  ],
+  "order": "Each pair in order, rules first, fresh state per attempt",
+  "runtime": {
+    "python": "CPython 3.12.14",
+    "host": "Windows x86-64",
+    "docker_client": "29.8.2",
+    "docker_engine": "29.8.2",
+    "container": "linux/amd64",
+    "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+    "weights_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "image": "ghcr.io/ggml-org/llama.cpp@sha256:ad52d30b474fc97b0d4f2fc0161eb005970bcaee91d4db1dfe3b638e7a64d1f2",
+    "threads": 6,
+    "memory_gib": 6,
+    "decoding": "greedy",
+    "seed": 42,
+    "network": "none",
+    "fallback": false
+  },
+  "limits": {
+    "attempts_per_method": 10,
+    "attempts_per_pair": 2,
+    "retries": 0,
+    "replacements": 0,
+    "reads_per_return_or_interval": 1,
+    "lookup_reads": 4,
+    "timing_reads": 5,
+    "reads_per_method": 45,
+    "lookup_turns": 5,
+    "timing_turns": 6,
+    "turns": 55,
+    "context_tokens": 4096,
+    "instruction_and_evidence_bytes": 3072,
+    "tokens_per_turn": 96,
+    "generated_tokens": 5280,
+    "command_timeout_seconds": 60
+  },
+  "scoring": {
+    "points_per_supported_match": 1,
+    "points_per_failure": 0,
+    "points_if_unstarted": 0,
+    "denominator_per_method": 10,
+    "compare_reads": "both methods scored a point",
+    "median_ms": "started attempts with recorded times, including failures",
+    "stop_on": [
+      "interruption",
+      "changed conditions or evidence",
+      "verification failure",
+      "write failure"
+    ]
+  },
+  "files": {
+    "docs/agent-comparison.md": "4924ee6f9f30a2c366ebbe75ce120251f9d198a9ef4ebf564f7db22ab641a2dc",
+    "scripts/agent/__init__.py": "c5d5216a9c04fb9e4bba5cac7151d919639932f980a1b99b0e52d550ff76c198",
+    "scripts/agent/compare.py": "ec823085d290c610a6b7b8db2e151bceb7858ce859c9ea785b80d2310fa6278b",
+    "scripts/agent/evidence.py": "67f802269fdb2e13cceeb9beb7032d0f9f5b60e29f2a357984839501e843b874",
+    "scripts/agent/investigate.py": "6cdf93492dfa2ff6c8a0e493e21d822ce211c18aadf910f0177ca63d8a5f68da",
+    "scripts/agent/local.py": "72a9302be49799c5ef06158c90170809d9e84b0652b541453db7a45dbfa44ec0",
+    "scripts/agent/proposals.py": "71ab8b70f9e7c15a7757b6eda3a1c3037563a4258200fd749e43a5214b807a4c",
+    "scripts/agent/report.py": "e14ecfb8785d245a48db56ed6fc1c5bb024ee023fcad54bda48b8cf5d2219e66",
+    "scripts/agent/rules.py": "2b79b75f609d49cd3f1c1dcd60ea35811ac4ba9ac4684ef46f3aadb8bb6548b2",
+    "scripts/agent/scoring.py": "9bc0d6f2bd054e9a05f043a780af1a700aa12258facfdd6363cd8c6fdb923c16",
+    "scripts/agent/timing.py": "66754c8ec470f3ac57ad1f0b11891760816978b967f5163404343fb7c2c5238b",
+    "scripts/agent/verify_scoring.py": "b1277aa9b7181860ae794db3da28878c8e4a69303f0283cb15a81aec5dac200a",
+    "scripts/capture/stack.py": "85c415d41248ccf569d8d6207bbcf225978ff0b1abf23fe5af061f92a0c2429f",
+    "scripts/investigate/__init__.py": "8cd34f8700e6dbc4cb9eb8f10d30363e2f56ecdc1971d78941c2c9c2a73483de",
+    "scripts/investigate/evidence.py": "9dee928ef45821ec64ce1a00b2f06b22074a8beea3bdc89d31b957018185f35f",
+    "scripts/investigate/local.py": "9a42990a0de3ddcf7f672595fc3a173b24b80f9ba09129e3d1d66d1ccc0c0f56",
+    "scripts/verify_baseline.py": "d0a522e46109275963f589500a88c1add0970e3c84f5ead5b4dac34ef24bc2a5",
+    "scripts/verify_incident.py": "6bba87cc03973ff9450194d4e6c4b6d9ec982220cab575fe0b77a835789b0943",
+    "scripts/verify_source.py": "a8952842de83c1c8762d1d83831728b37b023be4e55ca20a5170aed9e95a54c8"
+  },
+  "pairs": [
+    {
+      "pair": 1,
+      "input_sha256": "726ef58842685189e08449bc55086dce8b43f000a1cf59773f0c9dd62c8543ef",
+      "reference_sha256": "d4df19c4edaad6a160b7c7a317d9d7978ed79dae06be0ade8345a94e7b0510b7"
+    },
+    {
+      "pair": 2,
+      "input_sha256": "df894c83818d0d8031a9319034d3e27bbd3fca176b3d5c45ad31c58ae0792898",
+      "reference_sha256": "378583c9c0e0b7c34277a742bff554a84b6845f80df99303acc188493f2f28c0"
+    },
+    {
+      "pair": 3,
+      "input_sha256": "0c2faa88f334cd4c54ad1e7a223345755bba52b6c56d96048983e4d42235ae45",
+      "reference_sha256": "78b6652041e35941d7efd5fa70dcb924a6f69d65d65358d38cf4da396ef6b655"
+    },
+    {
+      "pair": 4,
+      "input_sha256": "2ac0630bf9b234554ad7e9654ba7aca72c60d21b597c9b1c8663a295495de5b2",
+      "reference_sha256": "b415168140c54f8b813440a9b84ecf98a74f22fa33e97708d44fceabb2d651ad"
+    },
+    {
+      "pair": 5,
+      "input_sha256": "4e458335d89efd20c8c3957f8223becbc6d064f43d6c5a4d456b990d308fa667",
+      "reference_sha256": "bc3023e6ff8c1d2b8638acd8e3f05a7289a06aeb4e90322c4ada1c57a554b5fc"
+    },
+    {
+      "pair": 6,
+      "input_sha256": "d1344a073b68b35444873afb678e8f946f8a13f9f83f8b85502fcbd5b1fd2526",
+      "reference_sha256": "6e87c70ed013aa458a058bff75a80325f47582faeaa675d3512016917e6046d7"
+    },
+    {
+      "pair": 7,
+      "input_sha256": "9b0f6c18f45f0e2ec70cd11994bedb376e7d50c85209672af92ca308b07e5372",
+      "reference_sha256": "7f2674669cd6458a7ed03de3d67597d539bdec86d5e44d9ea927aeb0b7973f4a"
+    },
+    {
+      "pair": 8,
+      "input_sha256": "6fa44ee6d288868cb3e65b428149a62ef8c99cf3822c93408cf677775c4685d5",
+      "reference_sha256": "b99be6d6b3ac1bbc759632e3e340af4f33f8cc6c893f3cef9975fac4cbe37480"
+    },
+    {
+      "pair": 9,
+      "input_sha256": "120e27d0b15747e732a007e6abe7ad9a3bdfecc13e1257ef36ae4ad98a06f407",
+      "reference_sha256": "1e533d907364435a9e0cea5dffb611b4c062eb0df69f8e80c836b4712f6e7c68"
+    },
+    {
+      "pair": 10,
+      "input_sha256": "e2c2d95a94fbbaa709c291235d07aae89cb979cd7637d48a7f72139121714022",
+      "reference_sha256": "a6acf3c4f447fc6355089f2443a07a99ad5b0e56dcedd85b4cd95986794c560f"
+    }
+  ]
+}

@@ -60,6 +60,10 @@ evidence. The rehearsal uses only the four known requests.
 python -m scripts.agent.compare
 ```
 
+The [ten-case evaluation protocol](docs/agent-comparison.md#verify-the-protocol)
+uses separate synthetic requests. Check the published protocol and method
+hashes offline with `python -m scripts.agent.verify_protocol`.
+
 **[Check four shop requests with simple rules](cases/agent/rules.md).**
 See which calls deserve attention, then withhold evidence and see
 what the engineer needs to check next.
@@ -134,6 +138,7 @@ python scripts/verify_incident.py --log-only
 python scripts/verify_incident.py
 python -m scripts.verify_comparison
 python -m scripts.agent.verify_scoring
+python -m scripts.agent.verify_protocol
 python -m unittest discover -s tests -v
 ```
 
