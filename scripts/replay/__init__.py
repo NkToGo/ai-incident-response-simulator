@@ -1,4 +1,4 @@
-"""Build a self-contained, read-only view of the verified demo orders."""
+"""Package verified demo orders and a separate, local recovery simulation."""
 
 import json
 from pathlib import Path
@@ -127,5 +127,7 @@ def build():
                        read(verify_incident.CONTROL))
     page = (HERE / "index.html").read_text(encoding="utf-8")
     page = page.replace("/* styles */", (HERE / "replay.css").read_text(encoding="utf-8"))
-    page = page.replace("/* code */", (HERE / "replay.js").read_text(encoding="utf-8"))
+    code = "\n".join((HERE / name).read_text(encoding="utf-8")
+                     for name in ("recovery.js", "replay.js"))
+    page = page.replace("/* code */", code)
     return page.replace("/* recordings */", json.dumps(cases).replace("<", "\\u003c"))

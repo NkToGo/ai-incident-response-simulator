@@ -74,9 +74,15 @@
           </div>
           <button class="node" id="payment"><svg aria-hidden="true"><use href="#i-card"/></svg>Payment<small></small></button>
         </div>
-        <div class="finding" role="status" aria-atomic="true">
+        <div class="finding">
           <div id="finding-icon"></div>
-          <div><h3 id="finding"></h3><p id="summary"></p></div>
+          <div role="status" aria-atomic="true">
+            <h3 id="finding"></h3><p id="summary"></p>
+            <p id="simulation-status" hidden></p>
+          </div>
+          <button id="compare" class="primary" aria-haspopup="dialog" hidden>
+            <span>Compare changes</span><svg aria-hidden="true"><use href="#i-next"/></svg>
+          </button>
         </div>
       </section>
       <section class="panel timeline" aria-labelledby="timeline-title">
@@ -114,9 +120,9 @@
         </div>
       </section>
     </div>
-    <footer>OpenTelemetry Demo 3.2.0 <span>·</span> Recorded simulation <span>·</span> Read-only</footer>
+    <footer>OpenTelemetry Demo 3.2.0 <span>·</span> Read-only records <span>·</span> Offline simulation</footer>
   </main>
-  <dialog aria-labelledby="guide-title">
+  <dialog id="guide" aria-labelledby="guide-title">
     <div class="heading"><h2 id="guide-title">Replay guide</h2><button id="dismiss" aria-label="Close guide" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="detail">
       <h3>Which team should investigate?</h3>
@@ -124,9 +130,54 @@
       <h3>Follow one request</h3>
       <p>A trace groups the work for one order. A span records one operation. Follow parent IDs to connect calls, or use the linked records in the inspector. IDs are aliases.</p>
       <p>The timeline follows the call chain and the return to the client. The recordings contain no timestamps. A dashed connection means evidence is unavailable. A missing payment span alone cannot prove the request never arrived.</p>
+      <h3>Compare changes</h3>
+      <p>For a failed lookup, open the full evidence and choose <strong>Compare changes</strong>. Select an option to preview it. Only explicit approval changes the simulation in this tab. The recorded order stays unchanged.</p>
       <h3>Keyboard controls</h3>
       <p>Use Tab to move, Enter or Space to select, and ↑ or ↓ to step through the timeline. Escape closes this guide.</p>
       <p>These are three recorded tests from the isolated OpenTelemetry demo. Findings use deterministic checks. No live services, model calls or real payments are involved.</p>
+    </div>
+  </dialog>
+  <dialog id="recovery" aria-labelledby="recovery-title" aria-describedby="scope">
+    <div class="heading">
+      <h2 id="recovery-title" tabindex="-1" autofocus>Compare changes</h2>
+      <button id="close-recovery" aria-label="Close simulation"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="detail">
+      <div id="scope"><span>Trace <code id="scope-trace"></code></span><span>Charge <code id="scope-call"></code></span></div>
+      <p id="cause"></p>
+      <fieldset id="options">
+        <legend>Choose a change to preview</legend>
+        <div class="choices">
+          <label>
+            <input type="radio" name="change" value="route">
+            <strong>Restore the route</strong>
+            <span>Use the configured payment address for future calls.</span>
+          </label>
+          <label>
+            <input type="radio" name="change" value="restart">
+            <strong>Restart payment</strong>
+            <span>Replace the payment instance. The failed route stays in use.</span>
+          </label>
+        </div>
+      </fieldset>
+      <div id="preview" aria-live="polite" aria-atomic="true">
+        <h3 id="applied" hidden></h3>
+        <table>
+          <thead>
+            <tr><th>Simulation</th><th>Checkout target</th><th>Payment restarts</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Before</th><td id="original-target"></td><td>0</td></tr>
+            <tr><th scope="row" id="phase">Proposed</th><td id="target"></td><td id="restarts"></td></tr>
+          </tbody>
+        </table>
+        <p id="unverified" hidden>Incident open. A fresh checkout and a payment service check are still required.</p>
+      </div>
+      <p id="boundary"></p>
+    </div>
+    <div class="actions">
+      <button id="cancel-change">Leave open</button>
+      <button id="approve" class="primary" disabled>Approve &amp; apply</button>
     </div>
   </dialog>
   <script type="application/json" id="recordings">/* recordings */</script>

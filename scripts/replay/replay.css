@@ -218,3 +218,76 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
   .pager { gap: 3px }
   h2 { font-size: 15px }
 }
+
+.primary, .actions button { justify-content: center; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 620 }
+.primary { background: var(--accent); color: white }
+.primary:hover:not(:disabled) { background: #005658 }
+.primary:disabled { background: #e4eaf0; color: #55687a }
+#compare { margin: auto 0 auto auto; flex: none; gap: 5px }
+#simulation-status { color: #8d5009; font-weight: 600 }
+#recovery { width: min(94vw, 680px); max-height: calc(100dvh - 20px); overscroll-behavior: contain }
+#recovery .heading { min-height: 60px }
+#recovery-title { font-size: 20px; letter-spacing: -.5px }
+#close-recovery { border-radius: 6px; padding: 8px; color: var(--sub) }
+#close-recovery:hover, #cancel-change:hover { background: #edf2f7 }
+#scope { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--sub) }
+#scope code { color: var(--ink); font: 13px var(--mono) }
+#cause { color: var(--ink); margin-top: 10px }
+#options { margin: 20px 0 0; border: 0; padding: 0; min-width: 0 }
+#options legend { padding: 0; font-size: 14px; font-weight: 620 }
+.choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 9px }
+.choices label {
+  display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 5px 10px;
+  padding: 15px; border: 1px solid #c6d3e2; border-radius: 10px; cursor: pointer;
+}
+.choices strong { font-weight: 640 }
+.choices input { accent-color: var(--accent); width: 17px; height: 17px; margin: 3px 0; cursor: pointer }
+.choices span { grid-column: 2; font-size: 14px; color: var(--sub) }
+.choices label:hover { border-color: var(--accent) }
+.choices label:has(input:checked) { background: var(--mint); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+#preview { margin-top: 20px }
+#preview table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: left }
+#preview th, #preview td { border-bottom: 1px solid var(--line); padding: 9px 10px; overflow-wrap: anywhere }
+#preview th { font-weight: 600 }
+#preview thead { color: var(--sub); background: #f3f6fa }
+#preview td { font: 13px/1.5 var(--mono) }
+#preview .changed { background: var(--mint); color: #005a58; font-weight: bold }
+#preview h3 { margin-bottom: 10px }
+#preview p { margin-top: 14px; color: #8d5009 }
+#boundary { margin-top: 17px; font-size: 13px }
+.actions {
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 15px 22px;
+  position: sticky; bottom: 0; background: white; border-top: 1px solid var(--line);
+}
+#cancel-change { border: 1px solid #c6d3e2 }
+@media (max-width: 1150px) {
+  .finding { flex-wrap: wrap }
+  .finding [role=status] { flex: 1 1 65% }
+  #compare { margin-left: 52px }
+}
+@media (max-width: 690px) {
+  #compare { margin-left: 45px }
+  #recovery { max-width: calc(100vw - 20px) }
+  #recovery .detail { padding: 14px }
+  #recovery-title { font-size: 18px }
+  .choices { grid-template-columns: 1fr; gap: 8px }
+  .choices label { padding: 11px 12px; gap: 3px 9px }
+  .choices span, #cause { font-size: 13px }
+  #options, #boundary, #preview { margin-top: 14px }
+  #preview table { table-layout: fixed; font-size: 12px }
+  #preview td { font-size: 12px }
+  #preview thead th:nth-child(2) { width: 46% }
+  #preview th, #preview td { padding: 8px 4px }
+  .actions { padding: 12px; gap: 8px }
+  .actions button { padding: 11px 12px; font-size: 13px }
+}
+@media (max-width: 370px) {
+  #recovery .heading { min-height: 48px; padding-block: 6px }
+  #recovery .detail { padding: 10px 12px }
+  #boundary { font-size: 12px }
+  #preview td { font-size: 11px }
+  #preview th, #preview td { padding: 6px 3px }
+  #scope { font-size: 12px; gap: 1px 9px }
+  .choices label { padding: 8px 10px }
+  .choices span { font-size: 12px }
+}

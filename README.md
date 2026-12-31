@@ -21,7 +21,11 @@ recorded orders. It runs locally without a server, network or model.
    Can you tell which request reached payment?
 2. Select **Full evidence**. Follow the **Charge** connection or pick a
    timeline entry to inspect its fields, JSON and linked records.
-3. Switch to **Healthy order** to see how a completed test looks.
+3. On **Alert 1** with full evidence, select **Compare changes**.
+   Would restarting payment fix a failed lookup? Preview both options.
+   **Approve & apply** changes only the simulation in this tab.
+4. Switch to **Healthy order** to see a separate successful test.
+   The failed order stays open until recovery is verified.
 
 Use Tab to move, Enter or Space to select, and the up and down arrow
 keys to follow the timeline. See the [replay guide](docs/replay.md)

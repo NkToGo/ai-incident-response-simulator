@@ -6,6 +6,7 @@ const buttons = [...document.querySelectorAll("[data-case]")];
 const compact = matchMedia("(max-width: 940px)");
 const icons = { Connection: "route", Log: "log", Response: "response", Metric: "metric" };
 const statuses = { 0: "OK", 2: "Unknown", 13: "Internal", 14: "Unavailable" };
+const recovery = createRecovery();
 let current = 0;
 let limited = false;
 let view, keys, selected;
@@ -90,6 +91,7 @@ function showCase() {
   pressed(byId("full"), !limited);
   byId("trace").textContent = view.trace ? "Trace " + view.trace : "Trace withheld";
   drawMap();
+  recovery.show(view);
   byId("order-note").textContent = view.trace ? "Call sequence" : "One log excerpt";
   byId("sequence").replaceChildren(...keys.filter(key => key !== "metric").map(timelineRow));
   byId("metric").hidden = !view.records.metric;
@@ -180,7 +182,7 @@ for (const [name, delta] of [["prev", -1], ["next", 1]]) {
   };
 }
 byId("back").onclick = () => byId("row-" + selected).focus();
-byId("help").onclick = () => document.querySelector("dialog").showModal();
-byId("dismiss").onclick = () => document.querySelector("dialog").close();
+byId("help").onclick = () => byId("guide").showModal();
+byId("dismiss").onclick = () => byId("guide").close();
 format(false);
 showCase();
