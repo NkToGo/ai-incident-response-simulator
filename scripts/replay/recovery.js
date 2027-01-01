@@ -160,7 +160,7 @@ function createRecovery() {
     clearChoice();
     archived = null;
     active = view;
-    const scope = routingScope(view);
+    const scope = view && routingScope(view);
     session = null;
     if (scope) {
       session = sessions.get(view);
@@ -169,7 +169,7 @@ function createRecovery() {
         sessions.set(view, session);
       }
       session.history.refresh();
-    } else {
+    } else if (view) {
       sessions.delete(view);
     }
     launch.hidden = !scope;

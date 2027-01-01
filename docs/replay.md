@@ -1,8 +1,40 @@
-# Investigate a recorded checkout
+# Investigate recorded shop requests
 
 Run `python -m scripts.replay` from the repository root with Python 3.10
 or later. Open `dist/checkout.html` locally. You can move the finished
 file to another computer. Rebuild it after changing the source or recordings.
+
+Choose **Checkout** or **Shop agent** in the top bar. Switching views
+keeps the selected checkout and its active simulation separate from the
+agent comparison. Only the recorded routing failure offers recovery controls.
+
+## Compare shop agent requests
+
+Choose **Shop agent**. Each request asks which suggestion appears on
+both telescope lists. The shop agent used scripted choices and a local
+test service. The [two recordings](../cases/agent/README.md) contain
+the requests, returns and handler outcomes. The separate read-only
+investigator took no part in these runs.
+
+| Show through event | What to check |
+| --- | --- |
+| **3** | Both requests show two lookups and one return. The second lookup asks about a different telescope. Its completion is still unknown. |
+| **5** | A answers with Lens Cleaning Kit. B asks for Starsense Explorer again. A new request alone cannot show whether the list changed. |
+| **7** | B has four requests and three returns. Event 6 matches event 2. Look for the return for event 7. |
+| **All** | Check A's answer against both lists. In B, event 8 matches event 4. All four calls returned before the handler stopped at event 9 with error 500 and no answer. |
+
+Select an evidence number to open its event. Follow the links between
+the request, its return and any identical earlier result. Each link stays
+inside one shop request. Tab moves between controls. Enter or Space
+opens an event. Up and down move between events in the same recording.
+Home and End move to the first and last visible events.
+
+The [repetition rule](../cases/agent/rules.md) runs at build time on
+the visible events for each stop. A finished request stays at its last
+event. Two unchanged returns after both lists arrived support checking
+the agent's stopping condition. Successful returns weigh against retries
+after a tool failure. The evidence cannot explain why the agent asked
+again. The page makes no model or tool calls.
 
 ## Read the map
 
@@ -124,8 +156,8 @@ or a direct parent or child. Identifiers are aliases. On narrow screens
 select a record to jump to the inspector and use **Back to timeline** to
 return. The previous and next buttons also step through the records.
 
-The [builder](../scripts/replay/__init__.py) runs the existing offline
-checks on all three recordings before writing the file. If the records
+The [builder](../scripts/replay/__init__.py) checks all three orders and
+both pinned shop agent recordings before writing the file. If the records
 are incomplete, contradictory or mixed, the build exits with a review
 request. An earlier HTML file remains a snapshot of its original inputs.
 The display includes no fault settings and performs no live investigation.

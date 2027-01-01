@@ -81,6 +81,7 @@ function timelineRow(key, index) {
 }
 
 function showCase() {
+  if (byId("checkout-view").hidden) return;
   const item = cases[current];
   view = limited && item.alert ? item.alert : item.full;
   keys = Object.keys(view.records);

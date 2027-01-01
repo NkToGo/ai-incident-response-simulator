@@ -336,3 +336,106 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
   .choices label { padding: 8px 10px }
   .choices span { font-size: 12px }
 }
+
+#areas { display: flex; align-self: stretch; margin-left: 24px }
+#areas button {
+  color: #b6c8da; font-size: 14px; font-weight: 600; justify-content: center;
+  padding: 3px 16px 0; border-bottom: 3px solid transparent;
+}
+#areas button:hover { color: white; background: #192f46 }
+#areas [aria-pressed=true] { border-color: #60e7d8; color: white; background: #193449 }
+#areas button:focus-visible { outline-color: #73f5df; outline-offset: -4px }
+.stops, .agent-task, .totals, .citations, .assessment h3 { display: flex; align-items: center; gap: 10px }
+.stops { flex: none; font-size: 13px; font-weight: 600; color: var(--sub) }
+#agent-stops button { min-width: 40px; min-height: 36px }
+#agent-stops [aria-pressed=true] { background: #193550; color: white }
+.agent-task { gap: 14px; margin-bottom: 18px; padding: 16px 20px; background: #e6eef7; border-radius: 12px }
+.agent-task svg { width: 23px; height: 23px; color: #38617a }
+.agent-task h2 { font-size: 16px }
+.agent-task p { margin: 0; font-size: 13px }
+.agent-task code { font: 12px var(--mono); color: #244766; overflow-wrap: anywhere }
+.agent-task > span { margin-left: auto; font-size: 12px; color: var(--sub) }
+#agent-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+.answer-check { border-collapse: collapse; width: 100%; margin: 20px 0 10px; font-size: 13px; text-align: center }
+.answer-check caption { text-align: left; font-weight: 650; font-size: 14px; padding: 0 6px 8px }
+.answer-check th, .answer-check td { padding: 8px 6px; border-bottom: 1px solid var(--line); font-weight: 500 }
+.answer-check th:first-child { text-align: left; width: 55% }
+.answer-check tr:first-of-type { background: #f3f6fa; color: var(--sub) }
+.answer-check .shared { color: #005a58; background: var(--mint) }
+.answer-check .shared > * { font-weight: 650 }
+#requests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; align-items: start }
+@media (min-width: 701px) {
+  .request { display: grid; grid-row: span 3; grid-template-rows: subgrid }
+}
+.request .heading { justify-content: flex-start; flex-wrap: wrap }
+.request .heading code { font: 13px var(--mono); color: var(--sub) }
+.totals { margin-left: auto; gap: 14px; font-size: 13px; color: var(--sub) }
+.totals b { color: var(--ink); font-size: 16px }
+.assessment {
+  display: flex; flex-direction: column; margin: 16px 16px 6px; background: #f0f4fc;
+  border-radius: 10px; padding: 14px 16px; color: #345487;
+}
+.assessment[data-decision=no_alert] { color: #00684f; background: #e9f8f2 }
+.assessment[data-decision=repeated_lookups] { color: #9c3e1e; background: #fff1e8 }
+.assessment p { color: var(--ink); margin: 5px 0 10px }
+.citations { margin-top: auto; font-size: 12px; font-weight: 600; gap: 6px; flex-wrap: wrap }
+.citations button {
+  min-width: 30px; min-height: 30px; justify-content: center; border-radius: 6px;
+  background: white; border: 1px solid #142b4726; font: 600 13px var(--mono);
+}
+.citations button:hover { border-color: currentColor }
+.events { padding: 0 16px 8px }
+.events details + details { border-top: 1px solid var(--line) }
+.events summary {
+  display: grid; grid-template-columns: 26px 88px minmax(0, 1fr) 16px; gap: 12px; align-items: center;
+  font-size: 14px; font-weight: 520; list-style: none; cursor: pointer; min-height: 55px; padding: 10px 6px;
+}
+.events summary::-webkit-details-marker { display: none }
+.events summary:hover { background: #f3f6fa }
+.events summary svg { color: #667e96; width: 16px }
+.events [open] summary svg { transform: rotate(90deg) }
+.events [open] .number { background: var(--accent); color: white }
+.event-kind { font-size: 12px; font-weight: 620; text-transform: capitalize; color: #405d99 }
+[data-event=completed] .event-kind { color: var(--accent) }
+[data-event=answered] .event-kind { color: var(--green) }
+[data-event=stopped] .event-kind { color: var(--red) }
+.event-text small { display: block; color: #995209; font-size: 12px }
+.event-body { padding: 0 6px 12px }
+.event-body pre { margin: 0 0 4px }
+.event-body button { padding: 9px 0; font-size: 13px; font-weight: 600; color: var(--accent); text-align: left }
+.event-body button:hover { text-decoration: underline }
+@media (max-width: 1050px) {
+  #agent-view .intro { flex-wrap: wrap }
+  .request .heading { gap: 4px 12px }
+  .totals { width: 100% }
+  .events summary { gap: 8px; grid-template-columns: 26px 78px minmax(0, 1fr) 16px }
+}
+@media (max-width: 940px) {
+  #areas { margin-left: 0 }
+  #areas button { padding-inline: 10px; gap: 6px }
+  .offline { display: none }
+  #help { margin-left: auto }
+  .agent-task { flex-wrap: wrap; gap: 6px }
+  .agent-task svg { display: none }
+  .agent-task > span { width: 100% }
+  .citations button { min-width: 36px; min-height: 36px }
+}
+@media (max-width: 700px) {
+  .bar { flex-wrap: wrap; height: auto; row-gap: 4px; padding-top: 7px }
+  #areas { width: 100%; order: 1 }
+  #areas button { flex: 1; min-height: 44px }
+  .stops { width: 100%; justify-content: space-between }
+  #agent-stops button { min-width: 36px }
+  .agent-task { padding: 13px 15px; margin-bottom: 14px }
+  #requests { grid-template-columns: minmax(0, 1fr); row-gap: 14px }
+}
+@media (max-width: 940px) {
+  .assessment { padding: 12px; margin: 12px 12px 4px }
+  .events { padding: 0 12px 6px }
+  .events summary { grid-template-columns: 26px minmax(0, 1fr) 16px; gap: 0 10px; padding-inline: 2px }
+  .events .number, .events summary svg { grid-row: 1 / 3 }
+  .events summary svg { grid-column: 3 }
+  .event-text { grid-column: 2 }
+  .event-body { padding-inline: 0 }
+  .event-body pre { padding: 12px; font-size: 12px }
+}

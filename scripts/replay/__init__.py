@@ -1,9 +1,11 @@
-"""Package verified demo orders and a separate, local recovery simulation."""
+"""Package verified checkout and shop agent recordings for offline replay."""
 
 import json
 from pathlib import Path
 
-from scripts import verify_incident
+from scripts import agent, verify_incident
+from scripts.agent.evidence import RECORDINGS, project, read_recording
+from scripts.agent.rules import apply_rule
 
 
 HERE = Path(__file__).parent
@@ -119,6 +121,26 @@ def recordings(failures, control):
     ]
 
 
+def agent_recordings():
+    """Validate the full recordings, then assess only the events visible at each stop."""
+    requests = []
+    for path in (agent.EXAMPLE, agent.SECOND):
+        source = read_recording(path, RECORDINGS[path])
+        observations = project(source, "complete")
+        findings = {}
+        for end in (3, 5, 7, len(source["events"])):
+            if end > len(source["events"]) or end in findings:
+                continue
+            report = apply_rule({**observations, "events": observations["events"][:end]})
+            if report["failure"] or report["decision"] != report["finding"]["decision"]:
+                raise ValueError(f"Check the shop agent evidence through event {end}.")
+            findings[end] = report["finding"]
+        requests.append({**source, "findings": findings})
+    if requests[0]["request"] == requests[1]["request"]:
+        raise ValueError("The shop agent comparison needs distinct requests.")
+    return {"names": agent.NAMES, "requests": requests}
+
+
 def build():
     def read(path):
         return json.loads(path.read_bytes())
@@ -128,6 +150,7 @@ def build():
     page = (HERE / "index.html").read_text(encoding="utf-8")
     page = page.replace("/* styles */", (HERE / "replay.css").read_text(encoding="utf-8"))
     code = "\n".join((HERE / name).read_text(encoding="utf-8")
-                     for name in ("verification.js", "history.js", "recovery.js", "replay.js"))
+                     for name in ("verification.js", "history.js", "recovery.js", "replay.js", "agent.js"))
     page = page.replace("/* code */", code)
+    page = page.replace("/* agent recordings */", json.dumps(agent_recordings()).replace("<", "\\u003c"))
     return page.replace("/* recordings */", json.dumps(cases).replace("<", "\\u003c"))

@@ -14,8 +14,11 @@ python -m scripts.replay
 ```
 
 Open **`dist/checkout.html`** in a browser with JavaScript enabled.
-The file includes the service map, timeline and evidence for three
-recorded orders. It runs locally without a server, network or model.
+Choose **Checkout** to trace three recorded orders or **Shop agent**
+to compare two requests for telescope recommendations. Both investigations
+run locally without a server, network or model.
+
+### Follow a checkout
 
 1. Select **Alert only** and switch between **Alert 1** and **Alert 2**.
    Can you tell which request reached payment?
@@ -49,6 +52,13 @@ for the evidence checks and limits.
 > including a case where the evidence runs out.
 
 ## Is the shop agent stuck?
+
+In the offline replay, select **Shop agent**. At event **3**, both
+requests show two calls to the same tool. How many have returned?
+Advance to **5**, **7** and **All**. Open a numbered evidence link
+to compare a return with the earlier list for the same telescope.
+See the [comparison guide](docs/replay.md#compare-shop-agent-requests)
+for the rule and its limits.
 
 **[Follow a read-only investigation](cases/agent/investigation.md).**
 The shopper waited over a second. Can the investigator tell which

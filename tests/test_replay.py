@@ -5,7 +5,9 @@ import re
 import unittest
 from unittest.mock import patch
 
-from scripts import replay, verify_incident
+from scripts import agent, replay, verify_incident
+from scripts.agent.evidence import project
+from scripts.agent.rules import apply_rule
 
 
 class ReplayTests(unittest.TestCase):
@@ -67,3 +69,44 @@ class ReplayTests(unittest.TestCase):
                 replay.recordings([self.first, self.second], self.control)
         with self.assertRaises(ValueError):
             replay.recordings([self.first, self.first], self.control)
+
+
+class AgentReplayTests(unittest.TestCase):
+    def test_packed_events_and_findings_match_each_visible_prefix(self):
+        page = replay.build()
+        data = re.search(r'<script type="application/json" id="agent-recordings">(.*?)</script>', page)
+        packaged = json.loads(data[1])
+        self.assertEqual(packaged["names"], agent.NAMES)
+        self.assertEqual(len(packaged["requests"]), 2)
+        for request, path in zip(packaged["requests"], (agent.EXAMPLE, agent.SECOND)):
+            original = json.loads(path.read_bytes())
+            findings = request.pop("findings")
+            self.assertEqual(request, original)
+            observations = project(original, "complete")
+            for stop in (3, 5, 7, 9):
+                visible = observations["events"][:stop]
+                finding = findings[str(len(visible))]
+                result = apply_rule({**observations, "events": visible})
+                self.assertIsNone(result["failure"])
+                self.assertEqual(finding, result["finding"])
+                self.assertTrue(all(1 <= n <= len(visible) for n in finding["cite"]))
+                if visible[-1]["event"] == "requested":
+                    self.assertEqual((finding["decision"], finding["request"]), ("review", "return"))
+
+    def test_build_rejects_an_unpinned_shop_request(self):
+        with patch.object(agent, "SECOND", agent.EXAMPLE):
+            with self.assertRaisesRegex(ValueError, "distinct requests"):
+                replay.build()
+        with patch.dict(replay.RECORDINGS, {agent.SECOND: replay.RECORDINGS[agent.EXAMPLE]}):
+            with self.assertRaisesRegex(ValueError, "pinned copy"):
+                replay.build()
+
+    def test_rejects_unrelated_events_and_blocked_findings(self):
+        original = json.loads(agent.EXAMPLE.read_bytes())
+        original["events"][1]["request"] = json.loads(agent.SECOND.read_bytes())["request"]
+        with patch.object(replay, "read_recording", return_value=original):
+            with self.assertRaisesRegex(ValueError, "unrelated request"):
+                replay.build()
+        with patch.object(replay, "apply_rule", return_value={"failure": "unsupported diagnosis"}):
+            with self.assertRaisesRegex(ValueError, "shop agent evidence"):
+                replay.build()

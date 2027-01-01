@@ -36,11 +36,15 @@
         <path d="M2 19h8l4-7 6 14 4-7h10M11 29q7 5 14 0"/>
       </svg>
       <strong>AI Incident Response Simulator</strong>
+      <div id="areas" role="group" aria-label="Investigation">
+        <button id="open-checkout" aria-pressed="true" aria-controls="checkout-view"><svg aria-hidden="true"><use href="#i-cart"/></svg>Checkout</button>
+        <button id="open-agent" aria-pressed="false" aria-controls="agent-view"><svg aria-hidden="true"><use href="#i-route"/></svg>Shop agent</button>
+      </div>
       <span class="offline">Offline replay</span>
       <button id="help" aria-label="Replay guide"><svg aria-hidden="true"><use href="#i-help"/></svg><span>Replay guide</span></button>
     </div>
   </header>
-  <main class="wrap">
+  <main class="wrap" id="checkout-view">
     <noscript>Enable JavaScript to inspect the recorded orders offline.</noscript>
     <div class="intro">
       <div>
@@ -130,9 +134,44 @@
     </div>
     <footer>OpenTelemetry Demo 3.2.0 <span>·</span> Read-only records <span>·</span> Offline simulation</footer>
   </main>
+  <main class="wrap" id="agent-view" hidden>
+    <div class="intro">
+      <div>
+        <h1>Is the shop agent stuck?</h1>
+        <p>Compare two requests for the same task. Which item appears in the suggestions for both telescopes?</p>
+      </div>
+      <div class="stops">
+        <span id="stop-label">Show through event</span>
+        <div class="switch" id="agent-stops" role="group" aria-labelledby="stop-label">
+          <button data-stop="3">3</button><button data-stop="5">5</button>
+          <button data-stop="7">7</button><button data-stop="all">All</button>
+        </div>
+      </div>
+    </div>
+    <div class="agent-task">
+      <svg aria-hidden="true"><use href="#i-inspect"/></svg>
+      <div>
+        <h2 id="products"></h2>
+        <p>Compare the calls to <code>get_recommendations</code>. Open an event to inspect its evidence.</p>
+      </div>
+      <span>Scripted agent · Recorded events</span>
+    </div>
+    <div id="agent-status" role="status" aria-atomic="true"></div>
+    <div id="requests"></div>
+    <footer>Local test service <span>·</span> Read-only records <span>·</span> Offline rules</footer>
+  </main>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="heading"><h2 id="guide-title">Replay guide</h2><button id="dismiss" aria-label="Close guide" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <div class="detail">
+    <div class="detail" id="agent-guide" hidden>
+      <h3>Compare the same task</h3>
+      <p>Start at event 3. Count the calls that have a matching return in each request. Move to 5, then 7 and All. A finished request stays at its last event.</p>
+      <h3>Follow the evidence</h3>
+      <p>Match the request and call IDs. Look at which telescope each call covers and whether another lookup changed the list. A repeated tool name alone cannot tell you that the agent is stuck.</p>
+      <p>Open the numbered evidence links to check the rule's finding. Use Tab and Enter or Space to open events. The arrow keys move between events in one request. Escape closes this guide.</p>
+      <h3>What ran?</h3>
+      <p>The shop agent followed a script and called a local test service. The replay shows recorded events and findings calculated by rules when the page was built. The separate read-only investigator did not take part. No live calls run here.</p>
+    </div>
+    <div class="detail" id="checkout-guide">
       <h3>Which team should investigate?</h3>
       <p>Pick an alert and select <strong>Alert only</strong>. Compare the two fields with the other alert. Then choose <strong>Full evidence</strong> and follow the Charge call. Use the healthy order as a reference.</p>
       <h3>Follow one request</h3>
@@ -216,6 +255,7 @@
     </div>
   </dialog>
   <script type="application/json" id="recordings">/* recordings */</script>
+  <script type="application/json" id="agent-recordings">/* agent recordings */</script>
   <script>/* code */</script>
 </body>
 </html>
