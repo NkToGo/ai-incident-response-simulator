@@ -1,7 +1,40 @@
 "use strict";
 
+function eventLink(details, number, letter, label) {
+  const button = el("button", label ?? number);
+  if (!label) button.setAttribute("aria-label", "Inspect event " + number + " in request " + letter);
+  button.onclick = () => {
+    const target = details[number - 1];
+    target.open = true;
+    target.querySelector("summary").focus();
+    target.scrollIntoView({ block: "nearest" });
+  };
+  return button;
+}
+
+function navigateEvents(summary, details, index) {
+  summary.onkeydown = event => {
+    const next = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: details.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    details[next]?.querySelector("summary").focus();
+  };
+}
+
+function assessment(finding, details, letter, symbol, description) {
+  const box = el("div", undefined, "assessment");
+  box.dataset.decision = finding.decision;
+  const verdict = el("h3", description);
+  verdict.prepend(icon(symbol));
+  const explanation = el("p", [finding.reason, finding.follow_up].filter(Boolean).join(" "));
+  const citations = el("div", undefined, "citations");
+  citations.append("Evidence", ...finding.cite.map(n => eventLink(details, n, letter)));
+  box.append(verdict, explanation, citations);
+  return box;
+}
+
 function createAgentReplay() {
-  const { names, requests } = JSON.parse(byId("agent-recordings").textContent);
+  const { names, requests, timing } = JSON.parse(byId("agent-recordings").textContent);
   const stops = [...byId("agent-stops").querySelectorAll("button")];
   const outcomes = {
     review: ["help", "Return unconfirmed"],
@@ -45,15 +78,7 @@ function createAgentReplay() {
     const details = [];
 
     function jump(number, label) {
-      const button = el("button", label ?? number);
-      if (!label) button.setAttribute("aria-label", "Inspect event " + number + " in request " + letter);
-      button.onclick = () => {
-        const target = details[number - 1];
-        target.open = true;
-        target.querySelector("summary").focus();
-        target.scrollIntoView({ block: "nearest" });
-      };
-      return button;
+      return eventLink(details, number, letter, label);
     }
 
     // Call identifiers and earlier results are meaningful only inside this request.
@@ -93,12 +118,7 @@ function createAgentReplay() {
         }
       }
       summary.append(el("span", number, "number"), label, text, icon("next"));
-      summary.onkeydown = event => {
-        const next = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: events.length - 1 }[event.key];
-        if (next === undefined) return;
-        event.preventDefault();
-        details[next]?.querySelector("summary").focus();
-      };
+      navigateEvents(summary, details, index);
       body.prepend(el("pre", JSON.stringify(event, null, 2)));
       item.append(summary, body);
       sequence.append(item);
@@ -108,16 +128,7 @@ function createAgentReplay() {
     if (stop === undefined && events.at(-1).event === "answered") {
       sequence.append(answerTable(events, first));
     }
-    const assessment = el("div", undefined, "assessment");
-    assessment.dataset.decision = finding.decision;
-    const [symbol, description] = outcomes[finding.decision];
-    const verdict = el("h3", description);
-    verdict.prepend(icon(symbol));
-    const explanation = el("p", [finding.reason, finding.follow_up].filter(Boolean).join(" "));
-    const citations = el("div", undefined, "citations");
-    citations.append("Evidence", ...finding.cite.map(n => jump(n)));
-    assessment.append(verdict, explanation, citations);
-    panel.append(heading, assessment, sequence);
+    panel.append(heading, assessment(finding, details, letter, ...outcomes[finding.decision]), sequence);
     return panel;
   }
 
@@ -133,6 +144,15 @@ function createAgentReplay() {
   byId("products").textContent = requests[0].products.map(id => names[id]).join(" + ");
   for (const button of stops) button.onclick = () => show(button.dataset.stop);
   show("3");
+  createTimingReplay(timing, names);
+  function chooseTiming(active) {
+    byId("lookups-view").hidden = active;
+    byId("timing-view").hidden = !active;
+    pressed(byId("open-lookups"), !active);
+    pressed(byId("open-timing"), active);
+  }
+  byId("open-lookups").onclick = () => chooseTiming(false);
+  byId("open-timing").onclick = () => chooseTiming(true);
 }
 
 function switchInvestigation(agent) {

@@ -10,7 +10,7 @@ agent comparison. Only the recorded routing failure offers recovery controls.
 
 ## Compare shop agent requests
 
-Choose **Shop agent**. Each request asks which suggestion appears on
+Choose **Shop agent** → **Tool calls**. Each request asks which suggestion appears on
 both telescope lists. The shop agent used scripted choices and a local
 test service. The [two recordings](../cases/agent/README.md) contain
 the requests, returns and handler outcomes. The separate read-only
@@ -35,6 +35,37 @@ event. Two unchanged returns after both lists arrived support checking
 the agent's stopping condition. Successful returns weigh against retries
 after a tool failure. The evidence cannot explain why the agent asked
 again. The page makes no model or tool calls.
+
+## Compare response times
+
+Choose **Shop agent** → **Response time** for a [different pair of
+requests](../cases/agent/timing.md). Both shoppers got the Lens Cleaning
+Kit after two successful lookups. The scripted agent used a local test
+service. These measurements describe the simulation only.
+
+1. Start with **Totals only**. B spent 963.477 ms longer inside the
+   handler. The two bars use the same scale. The totals alone cannot
+   tell you which part of the handler took longer.
+2. Select **All intervals**. Compare B minus A for model calls, tool
+   calls and gaps. Gaps cover all time outside the five serial calls,
+   including setup. The tool calls took 4.259 ms less in B.
+3. Open evidence **5** for request B. The last model call took
+   1,002.066 ms in B and 0.241 ms in A. Its increase exceeds the
+   overall difference because the earlier calls and gaps took less
+   time. Open any event to check the offsets in milliseconds and the
+   underlying record in microseconds. Each clock starts at its own
+   handler's entry. Up, Down, Home and End move between event pairs.
+4. Try **Missing interval** or **Clock conflict**. These practice
+   views remove the last interval or put its end one microsecond past
+   the handler's return in both requests. Earlier calls stay visible.
+   The page withholds the breakdown and the [timing rule](../cases/agent/rules.md)
+   asks for a measurement or a clock check. The original recordings
+   stay in the file.
+
+The builder checks each recording and runs the rule separately on
+each view with intervals. The browser calculates durations, gaps and
+changes from the selected evidence. Selecting **Tool calls** restores
+the other pair at its previous event.
 
 ## Read the map
 
@@ -157,7 +188,7 @@ select a record to jump to the inspector and use **Back to timeline** to
 return. The previous and next buttons also step through the records.
 
 The [builder](../scripts/replay/__init__.py) checks all three orders and
-both pinned shop agent recordings before writing the file. If the records
+all four pinned shop agent recordings before writing the file. If the records
 are incomplete, contradictory or mixed, the build exits with a review
 request. An earlier HTML file remains a snapshot of its original inputs.
 The display includes no fault settings and performs no live investigation.

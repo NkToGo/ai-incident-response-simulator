@@ -355,7 +355,7 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
 .agent-task p { margin: 0; font-size: 13px }
 .agent-task code { font: 12px var(--mono); color: #244766; overflow-wrap: anywhere }
 .agent-task > span { margin-left: auto; font-size: 12px; color: var(--sub) }
-#agent-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+#agent-status, #timing-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
 .answer-check { border-collapse: collapse; width: 100%; margin: 20px 0 10px; font-size: 13px; text-align: center }
 .answer-check caption { text-align: left; font-weight: 650; font-size: 14px; padding: 0 6px 8px }
 .answer-check th, .answer-check td { padding: 8px 6px; border-bottom: 1px solid var(--line); font-weight: 500 }
@@ -376,7 +376,7 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
   border-radius: 10px; padding: 14px 16px; color: #345487;
 }
 .assessment[data-decision=no_alert] { color: #00684f; background: #e9f8f2 }
-.assessment[data-decision=repeated_lookups] { color: #9c3e1e; background: #fff1e8 }
+.assessment[data-decision=repeated_lookups], .assessment[data-decision^=slow_] { color: #9c3e1e; background: #fff1e8 }
 .assessment p { color: var(--ink); margin: 5px 0 10px }
 .citations { margin-top: auto; font-size: 12px; font-weight: 600; gap: 6px; flex-wrap: wrap }
 .citations button {
@@ -438,4 +438,65 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
   .event-text { grid-column: 2 }
   .event-body { padding-inline: 0 }
   .event-body pre { padding: 12px; font-size: 12px }
+}
+
+#agent-cases { display: flex; gap: 20px; border-bottom: 1px solid var(--line) }
+#agent-cases button { min-height: 48px; color: var(--sub); font-size: 14px; font-weight: 600; border-bottom: 3px solid transparent }
+#agent-cases button:hover, #agent-cases [aria-pressed=true] { color: var(--accent); border-color: currentColor }
+#timing-modes button { min-height: 36px }
+#timing-result { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr); gap: 18px }
+#timing-result .heading { flex-wrap: wrap; gap: 4px 10px }
+#timing-result .assessment:last-child { margin-bottom: 16px }
+.time-chart { padding: 18px 22px; color: var(--sub) }
+.time-chart p, .timing-note { font-size: 14px; color: var(--sub); margin-top: 16px }
+.time-track { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; color: var(--ink) }
+.time-track + .time-track { margin-top: 16px }
+.time-track code { color: var(--sub); font: 13px var(--mono) }
+.time-track strong { margin-left: auto; font-variant-numeric: tabular-nums }
+.axis { width: 100%; background: #f0f3f7; border-radius: 4px; overflow: hidden }
+.axis > div { position: relative; height: 16px }
+.axis span { position: absolute; height: 100% }
+.axis .total { background: #38617a }
+#timing-result .model { background: #4559ad }
+#timing-result .tool { background: #008477 }
+#timing-result .gaps { background: #a6b6c8 }
+.breakdown { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; text-align: right }
+.breakdown th, .breakdown td { padding: 6px 0; border-bottom: 1px solid var(--line) }
+.breakdown th { font-weight: 600 }
+.breakdown th:first-child { text-align: left }
+.breakdown td { color: var(--ink); font-family: var(--mono) }
+.breakdown span { display: inline-block; height: 10px; width: 10px; border-radius: 2px; margin-right: 7px }
+.call-comparison { grid-column: 1 / -1 }
+.timed-events summary { grid-template-columns: minmax(0, 1fr) 44% 16px }
+.timed-events summary > span:first-child { display: flex; align-items: center; gap: 10px }
+.durations { display: grid; grid-template-columns: repeat(3, 1fr); font: 14px var(--mono); text-align: right }
+.timed-events .event-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+.timed-events p { font-size: 14px; color: var(--sub) }
+.timed-events b { color: var(--red) }
+.timed-events pre { margin-top: 8px }
+@media (max-width: 1150px) {
+  #timing-view .intro { flex-wrap: wrap }
+}
+@media (max-width: 940px) {
+  #timing-result { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  #timing-result .heading { padding: 10px 14px; min-height: 50px }
+  .time-chart { padding: 14px }
+  .timed-events summary { grid-template-columns: minmax(0, 1fr) 16px; row-gap: 8px }
+  .timed-events summary svg { grid-column: 2 }
+  .durations { grid-column: 1; text-align: left }
+  .durations strong { text-align: right }
+}
+@media (max-width: 700px) {
+  #timing-modes { display: grid; width: 100%; grid-template-columns: 1fr 1fr }
+  .timed-events .event-body { grid-template-columns: minmax(0, 1fr) }
+  .time-track { font-size: 14px }
+}
+@media (max-width: 420px) {
+  .time-track code { font-size: 11px }
+  .time-track { gap: 5px }
+  .breakdown, .durations { font-size: 12px }
+  .breakdown td { font-family: inherit; font-variant-numeric: tabular-nums; padding-left: 6px }
+  .breakdown span { margin-right: 4px }
+  .durations { grid-column: 1 / -1 }
+  .timed-events summary svg { grid-row: 1 }
 }

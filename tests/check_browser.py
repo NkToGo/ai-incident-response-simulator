@@ -209,9 +209,10 @@ def check_browser(browser):
         for action in ("route", "restart", "route-withhold", "restart-withhold"):
             run(action, action)
 
-        agent = Path(__file__).with_name("check_agent.js").read_text(encoding="utf-8")
-        test.write_text(page.replace("</body>", "<script>" + agent + "</script></body>"), encoding="utf-8")
-        run("shop-agent", "shop-agent")
+        for name, script in (("shop-agent", "check_agent.js"), ("timing", "check_timing.js")):
+            checks = Path(__file__).with_name(script).read_text(encoding="utf-8")
+            test.write_text(page.replace("</body>", "<script>" + checks + "</script></body>"), encoding="utf-8")
+            run(name, name)
 
         history = Path(__file__).with_name("check_history.js").read_text(encoding="utf-8")
         setup = """

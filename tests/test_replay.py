@@ -6,7 +6,8 @@ import unittest
 from unittest.mock import patch
 
 from scripts import agent, replay, verify_incident
-from scripts.agent.evidence import project
+from scripts.agent.evidence import VIEWS, project
+from scripts.agent.timing import PAIR
 from scripts.agent.rules import apply_rule
 
 
@@ -110,3 +111,48 @@ class AgentReplayTests(unittest.TestCase):
         with patch.object(replay, "apply_rule", return_value={"failure": "unsupported diagnosis"}):
             with self.assertRaisesRegex(ValueError, "shop agent evidence"):
                 replay.build()
+
+
+class TimingReplayTests(unittest.TestCase):
+    def test_packed_intervals_and_findings_match_the_selected_evidence(self):
+        data = re.search(r'<script type="application/json" id="agent-recordings">(.*?)</script>', replay.build())
+        packaged = json.loads(data[1])
+        self.assertEqual(len({r["request"] for r in packaged["requests"] + packaged["timing"]}), 4)
+        for request, path in zip(packaged["timing"], PAIR, strict=True):
+            original = json.loads(path.read_bytes())
+            views = request.pop("views")
+            self.assertEqual(set(views), set(VIEWS))
+            self.assertEqual(request["elapsed_us"], original["elapsed_us"])
+            self.assertEqual(request["request"], original["request"])
+            self.assertEqual(request["products"], original["products"])
+            for event, row in zip(request["events"], original["events"], strict=True):
+                self.assertEqual(event, {key: value for key, value in row.items() if key != "span"})
+            for mode, view in views.items():
+                visible = project(original, mode)
+                self.assertEqual(view["spans"], [row.get("span") for row in visible["events"]])
+                self.assertEqual(view["finding"], apply_rule(visible)["finding"])
+            self.assertIsNone(views["incomplete"]["spans"][-1])
+            self.assertGreater(views["conflict"]["spans"][-1]["end_us"], request["elapsed_us"])
+            for mode, evidence in (("incomplete", "interval"), ("conflict", "clock")):
+                finding = views[mode]["finding"]
+                self.assertEqual((finding["decision"], finding["request"], finding["cite"]),
+                                 ("review", evidence, [5]))
+
+    def test_build_rejects_duplicate_unpinned_or_invalid_timing_sources(self):
+        with patch.object(replay, "PAIR", (PAIR[0], PAIR[0])):
+            with self.assertRaisesRegex(ValueError, "distinct requests"):
+                replay.build()
+        with patch.dict(replay.RECORDINGS, {PAIR[1]: replay.RECORDINGS[PAIR[0]]}):
+            with self.assertRaisesRegex(ValueError, "pinned copy"):
+                replay.build()
+        original = json.loads(PAIR[1].read_bytes())
+        original["events"][-1]["span"]["start_us"] = 0
+        with patch.object(replay, "read_recording", return_value=original):
+            with self.assertRaisesRegex(ValueError, "overlapping"):
+                replay.timed_request(PAIR[1])
+
+    def test_timing_rule_must_release_the_finding(self):
+        blocked = {"failure": None, "decision": "review", "finding": {"decision": "slow_model"}}
+        with patch.object(replay, "apply_rule", return_value=blocked):
+            with self.assertRaisesRegex(ValueError, "shop agent evidence"):
+                replay.timed_request(PAIR[1])

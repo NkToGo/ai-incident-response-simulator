@@ -15,8 +15,8 @@ python -m scripts.replay
 
 Open **`dist/checkout.html`** in a browser with JavaScript enabled.
 Choose **Checkout** to trace three recorded orders or **Shop agent**
-to compare two requests for telescope recommendations. Both investigations
-run locally without a server, network or model.
+to compare tool calls or response times for telescope recommendations.
+Both investigations run locally without a server, network or model.
 
 ### Follow a checkout
 
@@ -53,12 +53,22 @@ for the evidence checks and limits.
 
 ## Is the shop agent stuck?
 
-In the offline replay, select **Shop agent**. At event **3**, both
+In the offline replay, select **Shop agent** → **Tool calls**. At event **3**, both
 requests show two calls to the same tool. How many have returned?
 Advance to **5**, **7** and **All**. Open a numbered evidence link
 to compare a return with the earlier list for the same telescope.
 See the [comparison guide](docs/replay.md#compare-shop-agent-requests)
 for the rule and its limits.
+
+## Where did the shopper wait?
+
+Select **Shop agent** → **Response time**. Both shoppers got the same
+answer. Compare the totals, then choose **All intervals**. Open the
+numbered evidence for request B to see where the extra time went.
+Try **Missing interval** and **Clock conflict** to see
+[when to ask for better measurements](docs/replay.md#compare-response-times).
+
+## Investigate from the command line
 
 **[Follow a read-only investigation](cases/agent/investigation.md).**
 The shopper waited over a second. Can the investigator tell which
@@ -117,7 +127,7 @@ python -m scripts.agent.timing
 ```
 
 The demo agent executed the lookups with scripted model choices and a
-local test service. The browser replay above covers checkout orders.
+local test service. The timing recordings measure the local simulation.
 
 ## Recorded and constructed examples
 

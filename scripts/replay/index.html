@@ -135,36 +135,63 @@
     <footer>OpenTelemetry Demo 3.2.0 <span>·</span> Read-only records <span>·</span> Offline simulation</footer>
   </main>
   <main class="wrap" id="agent-view" hidden>
-    <div class="intro">
-      <div>
-        <h1>Is the shop agent stuck?</h1>
-        <p>Compare two requests for the same task. Which item appears in the suggestions for both telescopes?</p>
-      </div>
-      <div class="stops">
-        <span id="stop-label">Show through event</span>
-        <div class="switch" id="agent-stops" role="group" aria-labelledby="stop-label">
-          <button data-stop="3">3</button><button data-stop="5">5</button>
-          <button data-stop="7">7</button><button data-stop="all">All</button>
+    <div id="agent-cases" role="group" aria-label="Shop agent comparison">
+      <button id="open-lookups" aria-pressed="true" aria-controls="lookups-view">Tool calls</button>
+      <button id="open-timing" aria-pressed="false" aria-controls="timing-view">Response time</button>
+    </div>
+    <div id="lookups-view">
+      <div class="intro">
+        <div>
+          <h1>Is the shop agent stuck?</h1>
+          <p>Compare two requests for the same task. Which item appears in the suggestions for both telescopes?</p>
+        </div>
+        <div class="stops">
+          <span id="stop-label">Show through event</span>
+          <div class="switch" id="agent-stops" role="group" aria-labelledby="stop-label">
+            <button data-stop="3">3</button><button data-stop="5">5</button>
+            <button data-stop="7">7</button><button data-stop="all">All</button>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="agent-task">
-      <svg aria-hidden="true"><use href="#i-inspect"/></svg>
-      <div>
-        <h2 id="products"></h2>
-        <p>Compare the calls to <code>get_recommendations</code>. Open an event to inspect its evidence.</p>
+      <div class="agent-task">
+        <svg aria-hidden="true"><use href="#i-inspect"/></svg>
+        <div>
+          <h2 id="products"></h2>
+          <p>Compare the calls to <code>get_recommendations</code>. Open an event to inspect its evidence.</p>
+        </div>
+        <span>Scripted agent · Recorded events</span>
       </div>
-      <span>Scripted agent · Recorded events</span>
+      <div id="agent-status" role="status" aria-atomic="true"></div>
+      <div id="requests"></div>
     </div>
-    <div id="agent-status" role="status" aria-atomic="true"></div>
-    <div id="requests"></div>
+    <div id="timing-view" hidden>
+      <div class="intro">
+        <div>
+          <h1>Why did the same answer take longer?</h1>
+          <p>In both scripted runs the agent completed two lookups and answered <strong id="shared-answer"></strong>.</p>
+        </div>
+        <div class="switch" id="timing-modes" role="group" aria-label="Timing evidence">
+          <button data-mode="totals">Totals only</button>
+          <button data-mode="complete">All intervals</button>
+          <button data-mode="incomplete">Missing interval</button>
+          <button data-mode="conflict">Clock conflict</button>
+        </div>
+      </div>
+      <div id="timing-status" role="status" aria-atomic="true"></div>
+      <div id="timing-result"></div>
+      <p class="timing-note">The model calls followed a script in a local test. These times measure the test handler and its calls. They cannot establish a model provider’s response time.</p>
+    </div>
     <footer>Local test service <span>·</span> Read-only records <span>·</span> Offline rules</footer>
   </main>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="heading"><h2 id="guide-title">Replay guide</h2><button id="dismiss" aria-label="Close guide" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="detail" id="agent-guide" hidden>
+      <h3>Compare response times</h3>
+      <p>Choose Response time. Start with the handler totals, then reveal All intervals. Compare the changes in the model calls, tool calls and gaps. Open an event to check its start and end times in both requests.</p>
+      <p>The timing rule checks all five intervals. It flags a call only when exactly one takes at least 500 ms, that call accounts for more than half the total and less than 500 ms falls outside the calls.</p>
+      <p>Missing interval and Clock conflict change the last measurement in both requests for practice. Check which evidence the rule asks for. The original recordings stay intact.</p>
       <h3>Compare the same task</h3>
-      <p>Start at event 3. Count the calls that have a matching return in each request. Move to 5, then 7 and All. A finished request stays at its last event.</p>
+      <p>Choose Tool calls. Start at event 3. Count the calls that have a matching return in each request. Move to 5, then 7 and All. A finished request stays at its last event.</p>
       <h3>Follow the evidence</h3>
       <p>Match the request and call IDs. Look at which telescope each call covers and whether another lookup changed the list. A repeated tool name alone cannot tell you that the agent is stuck.</p>
       <p>Open the numbered evidence links to check the rule's finding. Use Tab and Enter or Space to open events. The arrow keys move between events in one request. Escape closes this guide.</p>
