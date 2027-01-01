@@ -24,8 +24,11 @@ recorded orders. It runs locally without a server, network or model.
 3. On **Alert 1** with full evidence, select **Compare changes**.
    Would restarting payment fix a failed lookup? Preview both options.
    **Approve & apply** changes only the simulation in this tab.
-4. Switch to **Healthy order** to see a separate successful test.
-   The failed order stays open until recovery is verified.
+4. Choose **Run recovery check**. Compare the recorded failure with a
+   new simulated order. Did payment handle the same call without charging?
+   Reload to try the other change or withhold the payment record.
+5. Switch to **Healthy order** to see a separate recorded test.
+   Only the new check can verify recovery in the simulation.
 
 Use Tab to move, Enter or Space to select, and the up and down arrow
 keys to follow the timeline. See the [replay guide](docs/replay.md)

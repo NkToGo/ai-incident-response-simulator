@@ -225,6 +225,7 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
 .primary:disabled { background: #e4eaf0; color: #55687a }
 #compare { margin: auto 0 auto auto; flex: none; gap: 5px }
 #simulation-status { color: #8d5009; font-weight: 600 }
+#simulation-status.verified { color: var(--green) }
 #recovery { width: min(94vw, 680px); max-height: calc(100dvh - 20px); overscroll-behavior: contain }
 #recovery .heading { min-height: 60px }
 #recovery-title { font-size: 20px; letter-spacing: -.5px }
@@ -246,14 +247,28 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
 .choices label:hover { border-color: var(--accent) }
 .choices label:has(input:checked) { background: var(--mint); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
 #preview { margin-top: 20px }
-#preview table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: left }
-#preview th, #preview td { border-bottom: 1px solid var(--line); padding: 9px 10px; overflow-wrap: anywhere }
-#preview th { font-weight: 600 }
-#preview thead { color: var(--sub); background: #f3f6fa }
+#recovery table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: left }
+#recovery th, #recovery td { border-bottom: 1px solid var(--line); padding: 9px 10px; overflow-wrap: anywhere }
+#recovery th { font-weight: 600 }
+#recovery thead { color: var(--sub); background: #f3f6fa }
 #preview td { font: 13px/1.5 var(--mono) }
 #preview .changed { background: var(--mint); color: #005a58; font-weight: bold }
 #preview h3 { margin-bottom: 10px }
 #preview p { margin-top: 14px; color: #8d5009 }
+#unverified label { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; cursor: pointer }
+#withhold { accent-color: var(--accent); width: 17px; height: 17px; flex: none; margin: 0 }
+#cause[hidden] ~ #preview { margin-top: 0 }
+#reason { padding: 10px 12px; margin: 16px 0 10px; background: #fff5e3; color: #824608; border-radius: 8px; font-weight: 550 }
+#result.verified #reason { background: var(--mint); color: #005a58 }
+#result table { table-layout: fixed }
+#result th:first-child { width: 22% }
+#result tr:first-child td, #result code { font: 12px/1.5 var(--mono) }
+#result code { display: block; margin-top: 3px; color: var(--sub); text-wrap: balance }
+#result summary {
+  cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 600;
+  padding-block: 8px; margin-top: 6px; scroll-margin-block: 10px 84px;
+}
+#result pre { margin-top: 0 }
 #boundary { margin-top: 17px; font-size: 13px }
 .actions {
   display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 15px 22px;
@@ -274,10 +289,12 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
   .choices label { padding: 11px 12px; gap: 3px 9px }
   .choices span, #cause { font-size: 13px }
   #options, #boundary, #preview { margin-top: 14px }
-  #preview table { table-layout: fixed; font-size: 12px }
+  #recovery table { table-layout: fixed; font-size: 12px }
+  #result th:first-child { width: 26% }
+  #result summary, #unverified label, #reason { font-size: 13px }
   #preview td { font-size: 12px }
   #preview thead th:nth-child(2) { width: 46% }
-  #preview th, #preview td { padding: 8px 4px }
+  #recovery th, #recovery td { padding: 8px 4px }
   .actions { padding: 12px; gap: 8px }
   .actions button { padding: 11px 12px; font-size: 13px }
 }
@@ -286,7 +303,8 @@ footer { display: flex; justify-content: center; gap: 10px; padding: 25px 0; fon
   #recovery .detail { padding: 10px 12px }
   #boundary { font-size: 12px }
   #preview td { font-size: 11px }
-  #preview th, #preview td { padding: 6px 3px }
+  #recovery th, #recovery td { padding: 6px 3px }
+  #result tr:first-child td, #result code { font-size: 11px }
   #scope { font-size: 12px; gap: 1px 9px }
   .choices label { padding: 8px 10px }
   .choices span { font-size: 12px }

@@ -128,6 +128,6 @@ def build():
     page = (HERE / "index.html").read_text(encoding="utf-8")
     page = page.replace("/* styles */", (HERE / "replay.css").read_text(encoding="utf-8"))
     code = "\n".join((HERE / name).read_text(encoding="utf-8")
-                     for name in ("recovery.js", "replay.js"))
+                     for name in ("verification.js", "recovery.js", "replay.js"))
     page = page.replace("/* code */", code)
     return page.replace("/* recordings */", json.dumps(cases).replace("<", "\\u003c"))

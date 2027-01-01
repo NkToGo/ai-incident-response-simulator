@@ -132,6 +132,7 @@
       <p>The timeline follows the call chain and the return to the client. The recordings contain no timestamps. A dashed connection means evidence is unavailable. A missing payment span alone cannot prove the request never arrived.</p>
       <h3>Compare changes</h3>
       <p>For a failed lookup, open the full evidence and choose <strong>Compare changes</strong>. Select an option to preview it. Only explicit approval changes the simulation in this tab. The recorded order stays unchanged.</p>
+      <p>After approval, choose <strong>Run recovery check</strong>. Compare the new test order with the original failure. Look for a payment record that shares the new trace and names the outgoing Charge span as its parent. Reload to try another option.</p>
       <h3>Keyboard controls</h3>
       <p>Use Tab to move, Enter or Space to select, and ↑ or ↓ to step through the timeline. Escape closes this guide.</p>
       <p>These are three recorded tests from the isolated OpenTelemetry demo. Findings use deterministic checks. No live services, model calls or real payments are involved.</p>
@@ -171,13 +172,35 @@
             <tr><th scope="row" id="phase">Proposed</th><td id="target"></td><td id="restarts"></td></tr>
           </tbody>
         </table>
-        <p id="unverified" hidden>Incident open. A fresh checkout and a payment service check are still required.</p>
+        <div id="unverified" hidden>
+          <p>Incident open. Run a new test order and check that payment handled the same call without charging.</p>
+          <label><input id="withhold" type="checkbox"> Withhold the payment record from this check</label>
+        </div>
+      </div>
+      <div id="result" hidden>
+        <p id="reason"></p>
+        <table aria-label="Recovery evidence">
+          <thead>
+            <tr><th>Evidence</th><th>Before · Recorded</th><th>After · Simulated</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Trace</th><td id="before-trace"></td><td id="after-trace"></td></tr>
+            <tr><th scope="row">Checkout</th><td id="before-order"></td><td id="after-order"></td></tr>
+            <tr><th scope="row">Charge</th><td id="before-call"></td><td id="after-call"></td></tr>
+            <tr><th scope="row">Payment</th><td>No linked span</td><td id="after-payment"></td></tr>
+          </tbody>
+        </table>
+        <details id="check-details">
+          <summary>Inspect the simulated request and records</summary>
+          <pre id="check-data"></pre>
+        </details>
       </div>
       <p id="boundary"></p>
     </div>
     <div class="actions">
       <button id="cancel-change">Leave open</button>
       <button id="approve" class="primary" disabled>Approve &amp; apply</button>
+      <button id="verify" class="primary" hidden disabled>Run recovery check</button>
     </div>
   </dialog>
   <script type="application/json" id="recordings">/* recordings */</script>

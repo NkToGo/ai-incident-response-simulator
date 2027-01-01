@@ -44,19 +44,47 @@ Only the full lookup failure has the evidence for this exercise.
 
 | Simulated change | Effect on the next call |
 | --- | --- |
-| Restore the route | Checkout would use `payment:50051`. This addresses the mismatch. Payment could still fail. |
-| Restart payment | The restart count increases by one. Checkout would still try `badAddress:50051`. |
+| Restore the route | Checkout uses `payment:50051`. This addresses the mismatch. Payment could still fail. |
+| Restart payment | The restart count increases by one. Checkout still tries `badAddress:50051`. |
 
 Select either option to preview its effect. Use **Leave open** or Escape
 to discard the choice. **Approve & apply** applies the displayed change
 once in this tab. The restart count starts at zero in the simulation.
-No service runs, no order is retried and no payment is made.
+The incident stays open. Choose **View change** to return after closing
+the dialog.
 
-Choose **View change** to inspect the result. The original trace stays
-read-only. The incident remains open because the simulation has yet to
-check a fresh order and the payment service. The healthy recording belongs
-to a different request and cannot verify recovery. Reload the page to
-clear the simulation and try the other option.
+## Verify recovery
+
+Choose **Run recovery check**. The browser sends a new one-item test
+order through the simulated checkout. In this model, only the configured
+payment address resolves. The payment handler records each call it
+receives and returns success without charging. Everything runs in memory.
+There is no network request, retry of the original order or real payment.
+
+Compare **Before · Recorded** with **After · Simulated**. Expand
+**Inspect the simulated request and records** to check the IDs and
+gRPC status codes. The [verifier](../scripts/replay/verification.js)
+requires all three observations for the new request.
+
+- Checkout returns a one-item order on the new trace.
+- The outgoing `Charge` call succeeds at the approved destination.
+- Exactly one successful payment record shares the new trace and names
+  that call's span as its parent. It must say `synthetic=test` and
+  `charged=false`.
+
+| Try this | What the check shows | Incident |
+| --- | --- | --- |
+| Restore the route | The order returns and the payment record matches. | Recovery verified in simulation |
+| Restart payment | Lookup fails again (14), checkout returns an error (13) and there is no linked payment record. | Open |
+| Restore the route and select **Withhold the payment record from this check** | The order returns, but the service observation is missing. | Open for review |
+
+Withholding drops the observation before verification. It leaves the
+simulated call unchanged. Missing, conflicting or unrelated records
+cannot verify recovery. The healthy recording belongs to a different
+request. The map and timeline still show the original order.
+
+Choose **View check** to reopen the same result. Each approval allows
+one check. Reload the page to clear the simulation and try another option.
 
 ## Inspect the records
 
