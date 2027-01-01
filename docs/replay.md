@@ -58,7 +58,7 @@ the dialog.
 Choose **Run recovery check**. The browser sends a new one-item test
 order through the simulated checkout. In this model, only the configured
 payment address resolves. The payment handler records each call it
-receives and returns success without charging. Everything runs in memory.
+receives and returns success without charging. The test runs in memory.
 There is no network request, retry of the original order or real payment.
 
 Compare **Before · Recorded** with **After · Simulated**. Expand
@@ -83,8 +83,38 @@ simulated call unchanged. Missing, conflicting or unrelated records
 cannot verify recovery. The healthy recording belongs to a different
 request. The map and timeline still show the original order.
 
-Choose **View check** to reopen the same result. Each approval allows
-one check. Reload the page to clear the simulation and try another option.
+Choose **View check** to reopen the active result. Each approval allows
+one check. Choose **New simulation** for a fresh comparison starting at
+the recorded failure. The previous decision stays in history.
+
+## Reopen a decision
+
+Close the browser and reopen the same file in the same profile. Choose
+**Alert 1** and **Full evidence**. Expand **Decision history** below
+the routing finding and select a row. The time is the local approval time.
+The ID identifies the test request, or the decision if no check ran.
+
+History keeps the five most recent approvals for this recording, newest
+first. A check updates its approval in place. Previews and cancelled
+choices stay out of history. An approval saved without a check remains
+unverified. Reopening is read-only. It never applies a change or runs
+another checkout. Use **New simulation** and approve again to run a
+new test.
+
+The [history reader](../scripts/replay/history.js) compares the saved
+source observations with the packaged recording. It reconstructs the
+permitted change and reassesses the saved request and observations.
+It skips stale, duplicate or inconsistent entries and shows a warning.
+Valid entries remain available. A new approval replaces skipped data.
+
+The page uses browser local storage for this synthetic recording,
+approval IDs and times, action choices and test results. Moving the file,
+switching profiles or clearing browser data can make history unavailable.
+If the browser blocks storage or a save fails, a warning appears and new
+work stays in the current tab. A conflicting save in another tab can
+also trigger this fallback. Finish the current review before reloading.
+The local history is a training aid. Anyone with access to the profile
+can change its contents.
 
 ## Inspect the records
 
@@ -105,5 +135,6 @@ The display includes no fault settings and performs no live investigation.
 Run `python -m unittest discover -s tests -v` for the data and packaging
 checks. To exercise the page in headless Chrome after building, run
 `python tests/check_browser.py google-chrome` or replace `google-chrome`
-with the path to the executable. The check exercises each intervention
-in a fresh temporary profile using a disposable copy of the page.
+with the path to the executable. The checks use disposable profiles
+and a copy of the page. They include closing and relaunching Chrome
+with the same profile, invalid records and unavailable storage.

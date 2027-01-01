@@ -84,6 +84,14 @@
             <span>Compare changes</span><svg aria-hidden="true"><use href="#i-next"/></svg>
           </button>
         </div>
+        <div id="history-panel" hidden>
+          <p id="history-warning" role="status" hidden></p>
+          <details id="decisions">
+            <summary>Decision history <span id="decision-count"></span></summary>
+            <p>Five most recent approvals in this browser. Open a decision to review it without repeating the change.</p>
+            <div id="decision-list"></div>
+          </details>
+        </div>
       </section>
       <section class="panel timeline" aria-labelledby="timeline-title">
         <div class="heading">
@@ -132,7 +140,9 @@
       <p>The timeline follows the call chain and the return to the client. The recordings contain no timestamps. A dashed connection means evidence is unavailable. A missing payment span alone cannot prove the request never arrived.</p>
       <h3>Compare changes</h3>
       <p>For a failed lookup, open the full evidence and choose <strong>Compare changes</strong>. Select an option to preview it. Only explicit approval changes the simulation in this tab. The recorded order stays unchanged.</p>
-      <p>After approval, choose <strong>Run recovery check</strong>. Compare the new test order with the original failure. Look for a payment record that shares the new trace and names the outgoing Charge span as its parent. Reload to try another option.</p>
+      <p>After approval, choose <strong>Run recovery check</strong>. Compare the new test order with the original failure. Look for a payment record that shares the new trace and names the outgoing Charge span as its parent.</p>
+      <h3>Revisit a decision</h3>
+      <p>Open <strong>Decision history</strong> under the routing finding. Saved decisions are read-only. Choose <strong>New simulation</strong> to try another change from the original failure.</p>
       <h3>Keyboard controls</h3>
       <p>Use Tab to move, Enter or Space to select, and ↑ or ↓ to step through the timeline. Escape closes this guide.</p>
       <p>These are three recorded tests from the isolated OpenTelemetry demo. Findings use deterministic checks. No live services, model calls or real payments are involved.</p>
@@ -144,6 +154,7 @@
       <button id="close-recovery" aria-label="Close simulation"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <div class="detail">
+      <p id="saved-at" hidden></p>
       <div id="scope"><span>Trace <code id="scope-trace"></code></span><span>Charge <code id="scope-call"></code></span></div>
       <p id="cause"></p>
       <fieldset id="options">
@@ -196,6 +207,7 @@
         </details>
       </div>
       <p id="boundary"></p>
+      <button id="new-simulation" hidden>New simulation <svg aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
     <div class="actions">
       <button id="cancel-change">Leave open</button>

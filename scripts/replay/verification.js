@@ -35,15 +35,16 @@ function checkout({ trace, span, target, items }, payment) {
   return { receipt, call };
 }
 
+function matches(record, expected) {
+  return record && Object.keys(record).length === Object.keys(expected).length &&
+    Object.entries(expected).every(([key, value]) => Object.hasOwn(record, key) && record[key] === value);
+}
+
 // Require one complete set of observations for the request we issued.
 // Extra fields (for example a lookup error alongside success) require review.
 function assessRecovery(request, evidence) {
   const { trace, span, target, items } = request ?? {};
   const { receipt, call, payments } = evidence ?? {};
-  function matches(record, expected) {
-    return record && Object.keys(record).length === Object.keys(expected).length &&
-      Object.entries(expected).every(([key, value]) => record[key] === value);
-  }
   if (!matches(request, { trace, span, target, items: 1 }) ||
       typeof trace !== "string" || !/^sim-[0-9a-f]{8}$/.test(trace) ||
       typeof span !== "string" || !/^rpc-[0-9a-f]{8}$/.test(span) ||
@@ -56,7 +57,7 @@ function assessRecovery(request, evidence) {
   if (matches(receipt, { trace, grpc: 13 }) &&
       matches(call, { trace, span, target, grpc: 14, lookup_failed: target.split(":")[0] }) &&
       Array.isArray(payments) && !payments.length) {
-    return { verified: false, reason: "Checkout failed again. It still cannot resolve the payment address." };
+    return { verified: false, lookupFailed: true, reason: "Checkout failed again. It still cannot resolve the payment address." };
   }
   if (!matches(receipt, { trace, grpc: 0, order: receipt?.order, items }) ||
       typeof receipt.order !== "string" || !/^ord-[0-9a-f]{8}$/.test(receipt.order) ||
@@ -64,7 +65,7 @@ function assessRecovery(request, evidence) {
     return { verified: false, reason: "Review the checkout response and Charge call. They do not confirm a successful order." };
   }
   if (Array.isArray(payments) && !payments.length) {
-    return { verified: false, reason: "Checkout returned an order. A matching payment record is still needed." };
+    return { verified: false, missingPayment: true, reason: "Checkout returned an order. A matching payment record is still needed." };
   }
   if (!Array.isArray(payments) || payments.length !== 1 || !matches(payments[0], {
     trace, parent: span, service: "payment", operation: "Charge",

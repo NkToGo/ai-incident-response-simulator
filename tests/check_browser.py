@@ -194,16 +194,37 @@ def check_browser(browser):
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         test = root / "checks.html"
-        test.write_text(page.replace("</body>", CHECKS + "</body>"), encoding="utf-8")
-        for action in ("route", "restart", "route-withhold", "restart-withhold"):
+
+        def run(action, profile):
             result = subprocess.run(
                 [browser, "--headless", "--disable-gpu", "--no-first-run", "--disable-background-networking",
-                 f"--user-data-dir={root / action}", "--dump-dom", test.as_uri() + "#" + action],
+                 f"--user-data-dir={root / profile}", "--dump-dom", test.as_uri() + "#" + action],
                 stdout=subprocess.PIPE, timeout=40, check=True,
             )
             if b"<title>Replay checks passed</title>" not in result.stdout:
                 sys.exit(f"Replay checks failed for {action}. Inspect the browser error above.")
             print(f"Browser replay and {action} simulation checks passed.")
+
+        test.write_text(page.replace("</body>", CHECKS + "</body>"), encoding="utf-8")
+        for action in ("route", "restart", "route-withhold", "restart-withhold"):
+            run(action, action)
+
+        history = Path(__file__).with_name("check_history.js").read_text(encoding="utf-8")
+        setup = """
+        <script>
+        if (location.hash === "#blocked") {
+          Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
+        } else if (location.hash === "#quota") {
+          Storage.prototype.setItem = () => { throw new Error("quota"); };
+        }
+        </script>
+        """
+        test.write_text(page.replace("<body>", "<body>" + setup)
+                        .replace("</body>", "<script>" + history + "</script></body>"), encoding="utf-8")
+        run("save", "history")
+        run("read", "history")
+        run("blocked", "blocked")
+        run("quota", "quota")
 
 
 if __name__ == "__main__":

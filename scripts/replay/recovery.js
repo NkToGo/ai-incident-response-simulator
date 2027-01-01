@@ -16,7 +16,8 @@ function routingScope(view) {
       call.grpc !== 14 || !call.lookup_failed || !dial.target || !log["server.address"] ||
       dial.target.split(":")[0].toLowerCase() !== call.lookup_failed.toLowerCase()) return null;
 
-  return { trace, call: call.span, target: dial.target, configured: log["server.address"] };
+  const source = JSON.stringify(Object.values(records).map(record => record.data));
+  return { trace, call: call.span, target: dial.target, configured: log["server.address"], source };
 }
 
 function proposeChange(scope, action) {
@@ -60,6 +61,25 @@ function outcome(result) {
   return result.verified ? "Recovery verified" : "Incident still open";
 }
 
+function showHistory(history, open) {
+  const { entries, warning } = history ?? { entries: [], warning: "" };
+  byId("history-panel").hidden = !entries.length && !warning;
+  byId("history-warning").hidden = !warning;
+  byId("history-warning").textContent = warning;
+  byId("decisions").hidden = !entries.length;
+  byId("decision-count").textContent = entries.length;
+  byId("decision-list").replaceChildren(...entries.map(entry => {
+    const row = el("button");
+    row.setAttribute("aria-haspopup", "dialog");
+    const description = el("span", entry.change.title);
+    const reference = entry.result?.request.trace ?? entry.id;
+    description.append(el("small", new Date(entry.approvedAt).toLocaleString() + " · " + reference));
+    row.append(description, el("span", outcome(entry.result), entry.result?.verified ? "verified" : "open"), icon("next"));
+    row.onclick = () => open(entry);
+    return row;
+  }));
+}
+
 function createRecovery() {
   const dialog = byId("recovery");
   const launch = byId("compare");
@@ -69,9 +89,9 @@ function createRecovery() {
   const withhold = byId("withhold");
   const title = byId("recovery-title");
   const status = byId("simulation-status");
-  // One simulation per full recording. Keep applied state out of the evidence.
-  const simulations = new WeakMap();
-  let active, scope, pending;
+  // A saved decision can be inspected but never becomes the active simulation.
+  const sessions = new WeakMap();
+  let active, session, pending, archived;
 
   function clearChoice() {
     pending = null;
@@ -87,8 +107,12 @@ function createRecovery() {
   }
 
   function display() {
-    const { change, result } = simulations.get(active) ?? {};
+    const { scope, history, simulation } = session;
+    const { change, result } = archived ?? simulation ?? {};
     title.textContent = change ? outcome(result) : "Compare changes";
+    byId("saved-at").hidden = !archived;
+    byId("saved-at").textContent = archived
+      ? "Read-only · Approved " + new Date(archived.approvedAt).toLocaleString() : "";
     dialog.setAttribute("aria-describedby", result ? "reason" : "scope");
     byId("scope").hidden = byId("cause").hidden = !!result;
     byId("scope-trace").textContent = scope.trace;
@@ -98,78 +122,117 @@ function createRecovery() {
     byId("phase").textContent = change ? "After" : "Proposed";
     byId("applied").textContent = change ? change.title + " · Applied in simulation" : "";
     byId("applied").hidden = !change;
-    byId("unverified").hidden = verify.hidden = verify.disabled = !change || !!result;
+    byId("unverified").hidden = verify.hidden = verify.disabled = !change || !!result || !!archived;
     withhold.checked = false;
     byId("result").hidden = !result;
     if (result) showResult(active, result);
     choices.hidden = approve.hidden = !!change;
     byId("cancel-change").textContent = change ? "Close" : "Leave open";
-    byId("boundary").textContent = change
-      ? "The recording is unchanged. Reload the page to try another option."
-      : "Simulation only. No order retry or real payment.";
+    byId("new-simulation").hidden = !change;
+    const boundary = byId("boundary");
+    if (archived) {
+      boundary.textContent = result ? "These records come from the original check." : "Incident open. No recovery check was saved.";
+    } else {
+      boundary.textContent = history.warning || (change
+        ? "Saved to decision history in this browser. The recording is unchanged."
+        : "Simulation only. This browser keeps the five most recent approvals.");
+    }
     preview(change);
   }
 
   function updateStatus() {
-    const simulation = simulations.get(active);
+    const simulation = session?.simulation;
     const result = simulation?.result;
     launch.querySelector("span").textContent = result ? "View check" : simulation ? "View change" : "Compare changes";
     status.hidden = !simulation;
     status.classList.toggle("verified", !!result?.verified);
     status.textContent = simulation ? "Simulation · " + outcome(result) : "";
+    showHistory(session?.history, openDialog);
   }
 
-  function matchesScope(expected) {
+  function matchesScope() {
     const current = routingScope(active);
-    return current && Object.keys(expected).every(key => current[key] === expected[key]);
+    return current && current.source === session.scope.source;
   }
 
   function show(view) {
     dialog.close();
     clearChoice();
+    archived = null;
     active = view;
-    scope = routingScope(view);
-    const simulation = simulations.get(active);
-    if (simulation && !matchesScope(simulation.scope)) simulations.delete(active);
+    const scope = routingScope(view);
+    session = null;
+    if (scope) {
+      session = sessions.get(view);
+      if (session?.scope.source !== scope.source) {
+        session = { scope, history: createHistory(scope) };
+        sessions.set(view, session);
+      }
+      session.history.refresh();
+    } else {
+      sessions.delete(view);
+    }
     launch.hidden = !scope;
     updateStatus();
   }
 
-  launch.onclick = () => {
-    if (!scope) return;
+  function openDialog(entry) {
+    if (!session || dialog.open) return;
+    if (!matchesScope()) {
+      show(active);
+      return;
+    }
+    session.history.refresh();
+    if (entry && !session.history.entries.includes(entry)) {
+      updateStatus();
+      return;
+    }
+    archived = entry;
     clearChoice();
     display();
     dialog.showModal();
-  };
+  }
+
+  launch.onclick = () => openDialog();
   choices.onchange = () => {
-    if (!dialog.open || !scope || simulations.has(active)) return;
-    pending = proposeChange(scope, choices.querySelector(":checked")?.value);
+    if (!dialog.open || archived || !session || session.simulation) return;
+    pending = proposeChange(session.scope, choices.querySelector(":checked")?.value);
     approve.disabled = !pending;
     preview(pending);
   };
   approve.onclick = () => {
-    if (!dialog.open || !pending || simulations.has(active)) return;
-    if (!matchesScope(scope) || choices.querySelector(":checked")?.value !== pending.action) {
+    if (!dialog.open || archived || !pending || session.simulation) return;
+    if (!matchesScope() || choices.querySelector(":checked")?.value !== pending.action) {
       show(active);
       return;
     }
-    simulations.set(active, { scope, change: pending });
+    session.simulation = { change: pending, id: simulationId("run"), approvedAt: Date.now() };
+    session.history.save(session.simulation);
     clearChoice();
     updateStatus();
     display();
     title.focus();
   };
   verify.onclick = () => {
-    const simulation = simulations.get(active);
-    if (!dialog.open || !simulation || simulation.result) return;
-    if (!matchesScope(simulation.scope)) {
+    const simulation = session?.simulation;
+    if (!dialog.open || archived || !simulation || simulation.result) return;
+    if (!matchesScope()) {
       show(active);
       return;
     }
-    simulation.result = checkRecovery(simulation.change.target, scope.configured, withhold.checked);
+    simulation.result = checkRecovery(simulation.change.target, session.scope.configured, withhold.checked);
+    session.history.save(simulation);
     updateStatus();
     display();
     title.focus();
+  };
+  byId("new-simulation").onclick = () => {
+    if (!dialog.open || (!archived && !session.simulation)) return;
+    dialog.close();
+    session.simulation = null;
+    updateStatus();
+    launch.focus();
+    openDialog();
   };
   byId("cancel-change").onclick = byId("close-recovery").onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) clearChoice(); };

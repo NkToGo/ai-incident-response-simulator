@@ -26,8 +26,13 @@ recorded orders. It runs locally without a server, network or model.
    **Approve & apply** changes only the simulation in this tab.
 4. Choose **Run recovery check**. Compare the recorded failure with a
    new simulated order. Did payment handle the same call without charging?
-   Reload to try the other change or withhold the payment record.
-5. Switch to **Healthy order** to see a separate recorded test.
+   Choose **New simulation** to try the other change or withhold the
+   payment record.
+5. Reopen the same file in the same browser profile. Expand **Decision
+   history** under the routing finding to review a previous approval
+   and its check. The replay keeps up to five decisions locally when
+   browser storage is available.
+6. Switch to **Healthy order** to see a separate recorded test.
    Only the new check can verify recovery in the simulation.
 
 Use Tab to move, Enter or Space to select, and the up and down arrow
