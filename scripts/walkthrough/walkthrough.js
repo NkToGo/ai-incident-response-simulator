@@ -5,6 +5,7 @@ function startWalkthrough() {
   const write = (id, value) => { byId(id).textContent = value; };
   const { view, proposal } = JSON.parse(byId("evidence").textContent);
   const scope = routingScope(view);
+  const practice = createPractice(JSON.parse(byId("agent-recordings").textContent));
   const options = [...document.querySelectorAll('input[name="change"]')];
   let phase, pending, approved;
 
@@ -20,7 +21,7 @@ function startWalkthrough() {
     const initial = phase === undefined;
     phase = next;
     for (const task of document.querySelectorAll(".task")) task.hidden = task.id !== next;
-    document.querySelectorAll("ol li").forEach((item, index) => {
+    document.querySelectorAll("#tour ol li").forEach((item, index) => {
       item.classList.toggle("done", index < step - 1);
       if (index === step - 1) item.setAttribute("aria-current", "step");
       else item.removeAttribute("aria-current");
@@ -170,7 +171,27 @@ function startWalkthrough() {
   byId("retry").onclick = () => {
     if (phase === "outcome" && inScope()) reveal("Start again from the recorded failure. Each change needs a new approval.");
   };
-  byId("reset").onclick = reset;
+  const incidents = [...document.querySelectorAll("[data-incident]")];
+  let current = "checkout";
+  function choose(incident) {
+    current = incident;
+    for (const button of incidents) {
+      button.setAttribute("aria-pressed", button.dataset.incident === current);
+    }
+    byId("practice").hidden = current === "checkout";
+    if (current === "checkout") return reset();
+    phase = null;
+    clearChoice();
+    byId("tour").hidden = byId("unavailable").hidden = true;
+    practice(current);
+  }
+  for (const button of incidents) {
+    button.onclick = () => {
+      if (current !== button.dataset.incident) choose(button.dataset.incident);
+    };
+  }
+  byId("next-incident").onclick = () => choose("loop");
+  byId("reset").onclick = () => choose(current);
   reset();
 }
 

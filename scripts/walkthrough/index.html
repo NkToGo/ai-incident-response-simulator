@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b1321">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Checkout walkthrough · AI Incident Response Simulator</title>
+  <title>Guided incidents · AI Incident Response Simulator</title>
   <style>/* styles */</style>
 </head>
 <body>
@@ -28,6 +28,11 @@
   </header>
   <main class="wrap">
     <noscript>Enable JavaScript to run this walkthrough in your browser.</noscript>
+    <div id="tour-options" role="group" aria-label="Choose an incident">
+      <button data-incident="checkout" aria-pressed="true" aria-controls="tour"><span>01</span>Failed checkout</button>
+      <button data-incident="loop" aria-pressed="false" aria-controls="practice"><span>02</span>No answer</button>
+      <button data-incident="slow" aria-pressed="false" aria-controls="practice"><span>03</span>Slow reply</button>
+    </div>
     <div id="tour" hidden>
       <div class="intro">
         <div>
@@ -108,7 +113,10 @@
             <dl id="targets"></dl>
           </div>
           <p id="lesson"></p>
-          <button class="primary" id="retry">Try another change</button>
+          <div class="actions">
+            <button class="primary" id="retry">Try another change</button>
+            <button id="next-incident">Next case · No answer →</button>
+          </div>
         </section>
       </div>
       <footer>
@@ -122,8 +130,10 @@
       </footer>
     </div>
     <p id="unavailable" hidden>Review required. The records do not support this simulation.</p>
+    <!-- practice -->
   </main>
   <script type="application/json" id="evidence">/* evidence */</script>
+  <script type="application/json" id="agent-recordings">/* agent recordings */</script>
   <script>/* code */</script>
 </body>
 </html>

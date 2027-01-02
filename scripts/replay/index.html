@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1321">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>Checkout investigation · AI Incident Response Simulator</title>
   <style>/* styles */</style>
@@ -39,6 +41,9 @@
       <div id="areas" role="group" aria-label="Investigation">
         <button id="open-checkout" aria-pressed="true" aria-controls="checkout-view"><svg aria-hidden="true"><use href="#i-cart"/></svg>Checkout</button>
         <button id="open-agent" aria-pressed="false" aria-controls="agent-view"><svg aria-hidden="true"><use href="#i-route"/></svg>Shop agent</button>
+        <span>Practice</span>
+        <button data-incident="loop" aria-pressed="false" aria-controls="practice-view">No answer</button>
+        <button data-incident="slow" aria-pressed="false" aria-controls="practice-view">Slow reply</button>
       </div>
       <span class="offline">Offline replay</span>
       <button id="help" aria-label="Replay guide"><svg aria-hidden="true"><use href="#i-help"/></svg><span>Replay guide</span></button>
@@ -183,8 +188,16 @@
     </div>
     <footer>Local test service <span>·</span> Read-only records <span>·</span> Offline rules</footer>
   </main>
+  <main class="wrap" id="practice-view" hidden>
+    <!-- practice -->
+  </main>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="heading"><h2 id="guide-title">Replay guide</h2><button id="dismiss" aria-label="Close guide" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="detail" id="practice-guide" hidden>
+      <h3>Investigate a shopper’s report</h3>
+      <p>Choose an explanation to reveal the search results or the time spent on each call. Check the records, then try a change to see its simulated effect.</p>
+      <p>Open the full comparison under Shop agent to inspect individual events. Practice choices leave the recordings and checkout history untouched.</p>
+    </div>
     <div class="detail" id="agent-guide" hidden>
       <h3>Compare response times</h3>
       <p>Choose Response time. Start with the handler totals, then reveal All intervals. Compare the changes in the model calls, tool calls and gaps. Open an event to check its start and end times in both requests.</p>

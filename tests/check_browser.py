@@ -209,7 +209,8 @@ def check_browser(browser, include_walkthrough=False):
         for action in ("route", "restart", "route-withhold", "restart-withhold"):
             run(action, action)
 
-        for name, script in (("shop-agent", "check_agent.js"), ("timing", "check_timing.js")):
+        for name, script in (("shop-agent", "check_agent.js"), ("timing", "check_timing.js"),
+                             ("practice", "check_practice.js")):
             checks = Path(__file__).with_name(script).read_text(encoding="utf-8")
             test.write_text(page.replace("</body>", "<script>" + checks + "</script></body>"), encoding="utf-8")
             run(name, name)
@@ -236,6 +237,9 @@ def check_browser(browser, include_walkthrough=False):
             checks = Path(__file__).with_name("check_walkthrough.js").read_text(encoding="utf-8")
             test.write_text(tour.replace("</body>", "<script>" + checks + "</script></body>"), encoding="utf-8")
             run("walkthrough", "walkthrough")
+            checks = Path(__file__).with_name("check_practice.js").read_text(encoding="utf-8")
+            test.write_text(tour.replace("</body>", "<script>" + checks + "</script></body>"), encoding="utf-8")
+            run("walkthrough-practice", "walkthrough-practice")
 
 
 if __name__ == "__main__":

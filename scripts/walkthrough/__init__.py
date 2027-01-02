@@ -1,4 +1,4 @@
-"""Build the standalone checkout walkthrough from one recorded order and AI proposal."""
+"""Build three guided incidents from the recorded order, proposal and shop requests."""
 
 import csv
 import hashlib
@@ -36,6 +36,17 @@ def recorded_proposal(order):
     return outcome["proposal"]
 
 
+def practice_evidence():
+    """Keep only the checked events and intervals, without the console's assessments."""
+    data = replay.agent_recordings()
+    for request in data["requests"]:
+        del request["findings"]
+    for request in data["timing"]:
+        complete = request.pop("views")["complete"]
+        request["views"] = {"complete": {"spans": complete["spans"]}}
+    return data
+
+
 def build():
     order = read_recording(*RECORDINGS[1])
     proposal = recorded_proposal(order)
@@ -45,7 +56,9 @@ def build():
                for key in ("order", "dial", "call", "log", "receipt")}
     data = {"view": {"trace": view["trace"], "records": records}, "proposal": proposal}
     page = (HERE / "index.html").read_text(encoding="utf-8")
-    page = page.replace("/* styles */", (HERE / "walkthrough.css").read_text(encoding="utf-8"))
-    scripts = [replay.HERE / "routing.js", replay.HERE / "verification.js", HERE / "walkthrough.js"]
+    page = replay.include_practice(page, HERE / "walkthrough.css")
+    page = page.replace("/* agent recordings */", json.dumps(practice_evidence()).replace("<", "\\u003c"))
+    scripts = [replay.HERE / "routing.js", replay.HERE / "verification.js",
+               replay.HERE / "practice.js", HERE / "walkthrough.js"]
     page = page.replace("/* code */", "\n".join(path.read_text(encoding="utf-8") for path in scripts))
     return page.replace("/* evidence */", json.dumps(data).replace("<", "\\u003c"))

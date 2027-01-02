@@ -158,7 +158,21 @@ def agent_recordings():
     timing = [timed_request(path) for path in PAIR]
     if len({r["request"] for r in requests + timing}) != 4:
         raise ValueError("The shop agent comparison needs distinct requests.")
+    # The guided decisions compare a successful reference with a specific incident.
+    outcomes = [r["findings"][len(r["events"])]["decision"] for r in requests]
+    clocks = [r["views"]["complete"]["finding"] for r in timing]
+    if (outcomes != ["no_alert", "repeated_lookups"]
+            or [c["decision"] for c in clocks] != ["no_alert", "slow_model"]
+            or clocks[1]["cite"] != [5]):
+        raise ValueError("Review the reference and incident order for the guided cases.")
     return {"names": agent.NAMES, "requests": requests, "timing": timing}
+
+
+def include_practice(page, stylesheet):
+    styles = "\n".join(path.read_text(encoding="utf-8")
+                       for path in (HERE / "theme.css", stylesheet, HERE / "practice.css"))
+    page = page.replace("/* styles */", styles)
+    return page.replace("<!-- practice -->", (HERE / "practice.html").read_text(encoding="utf-8"))
 
 
 def build():
@@ -168,10 +182,10 @@ def build():
     cases = recordings([read(verify_incident.EXAMPLE), read(verify_incident.PAYMENT)],
                        read(verify_incident.CONTROL))
     page = (HERE / "index.html").read_text(encoding="utf-8")
-    page = page.replace("/* styles */", (HERE / "replay.css").read_text(encoding="utf-8"))
+    page = include_practice(page, HERE / "replay.css")
     code = "\n".join((HERE / name).read_text(encoding="utf-8")
                      for name in ("verification.js", "history.js", "routing.js", "recovery.js",
-                                  "replay.js", "timing.js", "agent.js"))
+                                  "replay.js", "timing.js", "practice.js", "agent.js"))
     page = page.replace("/* code */", code)
     page = page.replace("/* agent recordings */", json.dumps(agent_recordings()).replace("<", "\\u003c"))
     return page.replace("/* recordings */", json.dumps(cases).replace("<", "\\u003c"))

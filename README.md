@@ -1,32 +1,30 @@
 # AI Incident Response Simulator
 
-Find out why checkout failed or why an AI shopping assistant kept a customer waiting.
+Investigate a failed checkout, a missing answer or a slow reply from an AI shopping assistant.
 
 > [!TIP]
 > [![Try it yourself Interactive Demo](docs/interactive-demo.svg)](https://nktogo.github.io/ai-incident-response-simulator/)
 >
-> **1 guided incident · No&nbsp;installation · No&nbsp;sign-in**<br>
-> A shopper can’t buy a telescope. Did the payment service get the
-> request? Follow the order and try two fixes.
+> **3 guided incidents · No&nbsp;installation · No&nbsp;sign-in**<br>
+> Pick a shopper’s problem, follow the evidence and try a change.
 
-The test order comes from the [OpenTelemetry demo](cases/checkout/README.md#source).
-The AI suggestion is recorded. You can try both fixes in your browser
-without placing a real order or charging anyone.
+The [test order](cases/checkout/README.md#source) comes from the OpenTelemetry demo.
+The [assistant requests](cases/agent/README.md) come from scripted shop tests.
+The browser simulates your changes without calling a live model or charging anyone.
 
 [Example order](cases/routing/README.md) · [Build and test](#build-and-test) · [User guide](docs/replay.md)
 
 ## What it does
 
-1. **Follow the order.** Use the map and timeline to see where checkout
-   tried to send the payment request and what happened next.
-2. **Check the AI’s suggestion.** It points to a routing problem.
-   Inspect the failed call it left out of its explanation.
-3. **Test a fix.** Approve a simulated change and place a new test order.
-   If the payment record is missing, keep the incident open.
+1. **Failed checkout.** Did the payment service get the request? Check the call
+   the AI missed in its explanation, try two fixes and follow a new test order.
+2. **No answer.** The assistant searched four times. Compare the results and
+   decide when it had enough information to recommend one accessory.
+3. **Slow reply.** Two shoppers got the same answer. Find the slowest call
+   and estimate which change could bring the wait below a quarter of a second.
 
-In the offline console, you can also investigate a shopping assistant.
-See [when it repeated a search](docs/replay.md#compare-shop-agent-requests)
-or [which call delayed its answer](docs/replay.md#compare-response-times).
+The full offline console lets you inspect [each search](docs/replay.md#compare-shop-agent-requests)
+and [each call’s timing](docs/replay.md#compare-response-times). Here’s how the checkout case works.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/workflow-phone.svg">
@@ -45,7 +43,7 @@ python -m scripts.walkthrough
 ```
 
 Open `dist/checkout.html` for the full console or `dist/walkthrough/index.html`
-for the guided incident. Both work offline in a browser with JavaScript enabled.
+for the three guided incidents. Both open in dark mode and work offline with JavaScript enabled.
 
 ## Documentation
 

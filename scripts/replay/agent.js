@@ -33,8 +33,7 @@ function assessment(finding, details, letter, symbol, description) {
   return box;
 }
 
-function createAgentReplay() {
-  const { names, requests, timing } = JSON.parse(byId("agent-recordings").textContent);
+function createAgentReplay({ names, requests, timing }) {
   const stops = [...byId("agent-stops").querySelectorAll("button")];
   const outcomes = {
     review: ["help", "Return unconfirmed"],
@@ -155,16 +154,21 @@ function createAgentReplay() {
   byId("open-timing").onclick = () => chooseTiming(true);
 }
 
-function switchInvestigation(agent) {
-  if (agent === byId("checkout-view").hidden) return;
-  byId("checkout-view").hidden = byId("checkout-guide").hidden = agent;
-  byId("agent-view").hidden = byId("agent-guide").hidden = !agent;
-  pressed(byId("open-checkout"), !agent);
-  pressed(byId("open-agent"), agent);
-  document.title = (agent ? "Shop agent" : "Checkout investigation") + " · AI Incident Response Simulator";
-  recovery.show(agent ? null : view);
+function switchInvestigation(button) {
+  if (button.getAttribute("aria-pressed") === "true") return;
+  const active = button.getAttribute("aria-controls");
+  for (const area of ["checkout", "agent", "practice"]) {
+    byId(area + "-view").hidden = byId(area + "-guide").hidden = active !== area + "-view";
+  }
+  for (const option of document.querySelectorAll("#areas button")) pressed(option, option === button);
+  document.title = button.textContent.trim() + " · AI Incident Response Simulator";
+  recovery.show(active === "checkout-view" ? view : null);
+  if (button.dataset.incident) practice(button.dataset.incident);
 }
 
-createAgentReplay();
-byId("open-checkout").onclick = () => switchInvestigation(false);
-byId("open-agent").onclick = () => switchInvestigation(true);
+const shop = JSON.parse(byId("agent-recordings").textContent);
+const practice = createPractice(shop);
+createAgentReplay(shop);
+for (const option of document.querySelectorAll("#areas button")) {
+  option.onclick = () => switchInvestigation(option);
+}

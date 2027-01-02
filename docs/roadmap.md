@@ -6,7 +6,7 @@ The simulator covers a small set of reproducible service and AI agent
 incidents in an isolated shop. The engineer can also leave an incident
 open when the evidence is inconclusive.
 
-Start with the [guided checkout](replay.md#try-the-guided-incident) or
+Start with the [three guided incidents](replay.md#try-the-guided-incidents) or
 [open the full console offline](replay.md#open-the-full-console).
 The [checkout comparison](../cases/comparison/README.md) and
 [shop agent results](../cases/agent/results.md) show how the rules and

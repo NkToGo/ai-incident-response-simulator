@@ -1,6 +1,6 @@
 # Investigate recorded shop requests
 
-## Try the guided incident
+## Try the guided incidents
 
 [Open the walkthrough](https://nktogo.github.io/ai-incident-response-simulator/)
 in a browser with JavaScript enabled. No account is required.
@@ -8,7 +8,14 @@ in a browser with JavaScript enabled. No account is required.
 For an offline copy, run `python -m scripts.walkthrough` from the repository
 root with Python 3.10 or later. Open `dist/walkthrough/index.html`.
 You can copy this file by itself. The walkthrough keeps choices in this
-tab and leaves the full console's decision history alone.
+tab and leaves the full console's decision history alone. Both pages open
+in dark mode even when the device uses a light theme.
+
+Choose **Failed checkout**, **No answer** or **Slow reply** at the top.
+Switching incidents clears the walkthrough's pending decisions. **Start
+over** returns to the first question of the current case.
+
+### Failed checkout
 
 1. A shopper's order failed. Decide what the [two alert fields](../cases/routing/README.md)
    tell you about payment. Pick an answer to reveal the outgoing call.
@@ -30,15 +37,34 @@ the citation checks. The browser runs the same [change options](../scripts/repla
 and [recovery check](../scripts/replay/verification.js) as the full console.
 It makes no model calls and sends no order or payment outside the page.
 
+### No answer
+
+A shopper asked for an accessory recommended for both telescopes. Choose
+what the assistant's error tells you, then match the [four searches](../cases/agent/README.md)
+to their returns. Try searching again, sending the first list or selecting
+only the shared item. Compare the simulated reply with a separate successful
+recording. **Inspect records** shows the data behind each comparison.
+
+### Slow reply
+
+Start with the [two response times](../cases/agent/timing.md). Reveal the
+calls and compare the time spent planning the searches, searching, preparing
+the reply and doing everything else. Try instant searches, a faster final
+call or halving the time for that call. Each estimate replaces just the
+selected duration in request B and holds everything else constant.
+The 250 ms target is for practice. The page makes no new measurements.
+
 ## Open the full console
 
 Run `python -m scripts.replay` from the repository root with Python 3.10
 or later. Open `dist/checkout.html` locally. You can move the finished
 file to another computer. Rebuild it after changing the source or recordings.
 
-Choose **Checkout** or **Shop agent** in the top bar. Switching views
-keeps the selected checkout and its active simulation separate from the
-agent comparison. Only the recorded routing failure offers recovery controls.
+Choose **Checkout** to inspect orders or **Shop agent** to compare recordings.
+The top bar also opens the **No answer** and **Slow reply** exercises directly.
+Practice choices leave the current checkout, its saved decisions and the
+agent comparison unchanged. Only the recorded routing failure offers
+checkout recovery controls.
 
 ## Compare shop agent requests
 
@@ -234,7 +260,7 @@ with the path to the executable. The checks use disposable profiles
 and a copy of the page. They include closing and relaunching Chrome
 with the same profile, invalid records and unavailable storage.
 After building both pages, add `--walkthrough` to the browser command
-to exercise the guided incident as well.
+to exercise all three guided incidents as well.
 
 ## Check the recordings offline
 
@@ -293,4 +319,8 @@ between attempts and approve each change before running a test order.
 | Restore the route | Withheld from the check | Incident still open |
 | Restore the route | Matches the test order and confirms no charge | Recovery verified |
 
-Reload the page and check that the original alert returns.
+In **No answer**, compare sending the first list with sending the shared
+item. Only the shared item should match the recorded reply. In **Slow reply**,
+instant searches should miss the practice target. Using A's final call time
+should bring the estimate below it. Reload and check that the original
+checkout alert returns.

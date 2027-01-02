@@ -1,0 +1,16 @@
+:root {
+  color-scheme: dark;
+  --page: #0b1321;
+  --panel: #152237;
+  --raised: #1c2d45;
+  --selected: #203d5d;
+  --edge: #354964;
+  --control: #6684a9;
+  --ink: #eff6ff;
+  --sub: #becfe4;
+  --accent: #9ad4ff;
+  --mint: #83ede2;
+  --amber: #ffd586;
+  color: var(--ink);
+  background: var(--page);
+}

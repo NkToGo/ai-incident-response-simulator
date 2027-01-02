@@ -1,20 +1,4 @@
-:root {
-  color-scheme: dark;
-  --page: #0b1321;
-  --panel: #152237;
-  --raised: #1c2d45;
-  --selected: #203d5d;
-  --edge: #354964;
-  --control: #6684a9;
-  --ink: #eff6ff;
-  --sub: #becfe4;
-  --accent: #9ad4ff;
-  --mint: #83ede2;
-  --amber: #ffd586;
-  font: 16px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--page);
-}
+:root { font: 16px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
 * { box-sizing: border-box }
 body, h1, h2, h3, p, pre, dl, dd, ol, fieldset { margin: 0 }
 [hidden] { display: none !important }
@@ -28,29 +12,18 @@ h1:focus { outline: none }
 svg { flex: none; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 18px; height: 18px }
 .wrap { width: min(91%, 1100px); margin: auto }
 header { background: #101f33; border-bottom: 1px solid var(--edge) }
-.bar, .line, .intro, footer, ol, li, .actions, label, aside h3 { display: flex; align-items: center }
+.bar, .line, .intro, footer, .actions, label, aside h3 { display: flex; align-items: center }
 .bar { min-height: 66px; gap: 12px }
 .bar strong { font-size: 17px; font-weight: 630; letter-spacing: -.3px }
 .logo { color: var(--mint); width: 36px; height: 36px; stroke-width: 2.5 }
 #reset { margin-left: auto; font-size: 14px; padding-inline: 0; white-space: nowrap }
 #reset span { font-size: 20px; font-weight: 400 }
 #reset:hover { color: var(--ink) }
-.intro { margin: clamp(30px, 6vh, 68px) 0 30px; gap: 24px; justify-content: space-between }
+.intro { margin: clamp(22px, 3.5vh, 38px) 0 30px; gap: 24px; justify-content: space-between }
 .label, h3 { font-size: 12px; font-weight: 720; letter-spacing: 1.25px; text-transform: uppercase; color: var(--accent) }
 h1, h2 { font-weight: 675; line-height: 1.18; letter-spacing: -.04em }
 h1 { margin: 8px 0 10px; font-size: clamp(32px, 3.5vw, 46px) }
 p, dt { color: var(--sub) }
-ol { flex: none; padding: 0; list-style: none }
-li { font-size: 14px; gap: 8px; font-weight: 600; color: var(--sub) }
-li + li::before { content: ""; height: 1px; width: 26px; background: var(--edge); margin-left: 9px }
-li span, .answers span {
-  display: grid; place-items: center; flex: none; width: 30px; height: 30px;
-  background: var(--panel); border: 1px solid var(--edge); border-radius: 50%; font-size: 13px;
-}
-li[aria-current] { color: var(--accent) }
-li[aria-current] span { color: var(--page); background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--selected) }
-li.done { color: var(--mint) }
-li.done span { border-color: #357c79; background: #14373e }
 .columns { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); gap: 24px; align-items: start }
 .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 18px }
 .map {
@@ -92,7 +65,10 @@ dd { font: 600 14px/1.5 "Cascadia Mono", Consolas, monospace; overflow-wrap: any
   background: var(--raised); border: 1px solid var(--control); border-radius: 11px; color: var(--ink);
   padding: 15px; font-weight: 550; gap: 13px; justify-content: flex-start; text-align: left;
 }
-.answers span { color: var(--accent); background: var(--page); border-radius: 7px }
+.answers span {
+  display: grid; place-items: center; flex: none; width: 30px; height: 30px;
+  color: var(--accent); background: var(--page); border: 1px solid var(--edge); border-radius: 7px; font-size: 13px;
+}
 .answers svg { margin-left: auto; color: var(--sub) }
 .answers button:hover, label:hover, label:has(:checked) { border-color: var(--accent); background: var(--selected) }
 .answers button:hover span { color: var(--page); background: var(--accent) }
@@ -152,9 +128,6 @@ footer { align-items: baseline; padding: 14px 0 28px; font-size: 14px }
 }
 @media (max-width: 460px) {
   .wrap { width: 93% }
-  li { gap: 5px; font-size: 13px }
-  li + li::before { width: 12px; margin-left: 5px }
-  li span { width: 25px; height: 25px }
   .task, .map, .readings { padding: 16px }
   .map { padding-block: 13px }
   .path div, #path-note, #origin { font-size: 13px }
@@ -168,7 +141,6 @@ footer { align-items: baseline; padding: 14px 0 28px; font-size: 14px }
   .bar strong { font-size: 13px }
   .logo { width: 26px }
   #reset { font-size: 13px; gap: 4px }
-  li + li::before { width: 5px; margin-left: 3px }
   dl { grid-template-columns: 1fr; gap: 0 }
   dt:not(:first-child) { margin-top: 7px }
   dd { text-align: left }
