@@ -170,8 +170,8 @@ def build():
     page = (HERE / "index.html").read_text(encoding="utf-8")
     page = page.replace("/* styles */", (HERE / "replay.css").read_text(encoding="utf-8"))
     code = "\n".join((HERE / name).read_text(encoding="utf-8")
-                     for name in ("verification.js", "history.js", "recovery.js", "replay.js",
-                                  "timing.js", "agent.js"))
+                     for name in ("verification.js", "history.js", "routing.js", "recovery.js",
+                                  "replay.js", "timing.js", "agent.js"))
     page = page.replace("/* code */", code)
     page = page.replace("/* agent recordings */", json.dumps(agent_recordings()).replace("<", "\\u003c"))
     return page.replace("/* recordings */", json.dumps(cases).replace("<", "\\u003c"))

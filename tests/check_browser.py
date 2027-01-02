@@ -189,7 +189,7 @@ CHECKS = """
 """
 
 
-def check_browser(browser):
+def check_browser(browser, include_walkthrough=False):
     page = Path("dist/checkout.html").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
@@ -231,6 +231,12 @@ def check_browser(browser):
         run("blocked", "blocked")
         run("quota", "quota")
 
+        if include_walkthrough:
+            tour = Path("dist/walkthrough/index.html").read_text(encoding="utf-8")
+            checks = Path(__file__).with_name("check_walkthrough.js").read_text(encoding="utf-8")
+            test.write_text(tour.replace("</body>", "<script>" + checks + "</script></body>"), encoding="utf-8")
+            run("walkthrough", "walkthrough")
+
 
 if __name__ == "__main__":
-    check_browser(sys.argv[1])
+    check_browser(sys.argv[1], "--walkthrough" in sys.argv[2:])

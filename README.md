@@ -4,6 +4,20 @@ Two orders fail at checkout. Both alerts name the payment service.
 Should the on-call engineer investigate the connection, call the
 payments team or ask for more evidence?
 
+## Try the guided incident
+
+Use Python 3.10 or later from the repository root.
+
+```sh
+python -m scripts.walkthrough
+```
+
+Open **`dist/walkthrough/index.html`** in a browser. Decide what the
+alert proves, inspect a recorded AI suggestion and choose whether to
+approve a simulated change. Can a new test order confirm recovery?
+The [walkthrough](docs/replay.md#try-the-guided-incident) is a single
+file. Once built, it needs no installation, account or network.
+
 ## Open the offline replay
 
 From the repository root, run the following command with Python 3.10

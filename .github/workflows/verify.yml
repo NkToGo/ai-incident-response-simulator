@@ -49,7 +49,8 @@ jobs:
         run: python3 -m scripts.agent.verify_protocol
       - name: Check recorded shop agent outcomes and totals
         run: python3 -m scripts.agent.verify_results
-      - name: Build and exercise the offline replay
+      - name: Build and exercise the offline replay and walkthrough
         run: |
           python3 -m scripts.replay
-          python3 tests/check_browser.py google-chrome
+          python3 -m scripts.walkthrough
+          python3 tests/check_browser.py google-chrome --walkthrough

@@ -1,5 +1,34 @@
 # Investigate recorded shop requests
 
+## Try the guided incident
+
+Run `python -m scripts.walkthrough` from the repository root with Python
+3.10 or later. Open `dist/walkthrough/index.html` with JavaScript enabled.
+You can copy this file by itself. The walkthrough keeps choices in this
+tab and leaves the full console's decision history alone.
+
+1. A shopper's order failed. Decide what the [two alert fields](../cases/routing/README.md)
+   tell you about payment. Pick an answer to reveal the outgoing call.
+2. Compare the configured address with the actual destination. Open
+   **Inspect records** to match the lookup failure to the call.
+   The [recorded AI proposal](../cases/comparison/README.md) came from
+   a read-only model with access to the full case. It read the outgoing
+   call but omitted it from its citations and asked for the destination
+   while proposing a diagnosis. The application blocked that proposal.
+3. Preview a change. Choose **Keep open** to leave without changing
+   anything or **Approve simulated change** to apply it in this tab.
+   **Run test order** checks a fresh simulated order. Try withholding
+   the payment record to see why an order alone cannot verify recovery.
+   **Try another change** returns to the recorded failure.
+
+The builder checks the pinned synthetic order and replays the model's
+[recorded choices](../cases/comparison/outcomes.csv) from pair 1 through
+the citation checks. The browser runs the same [change options](../scripts/replay/routing.js)
+and [recovery check](../scripts/replay/verification.js) as the full console.
+It makes no model calls and sends no order or payment outside the page.
+
+## Open the full console
+
 Run `python -m scripts.replay` from the repository root with Python 3.10
 or later. Open `dist/checkout.html` locally. You can move the finished
 file to another computer. Rebuild it after changing the source or recordings.
@@ -201,3 +230,5 @@ checks. To exercise the page in headless Chrome after building, run
 with the path to the executable. The checks use disposable profiles
 and a copy of the page. They include closing and relaunching Chrome
 with the same profile, invalid records and unavailable storage.
+After building both pages, add `--walkthrough` to the browser command
+to exercise the guided incident as well.

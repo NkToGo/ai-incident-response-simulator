@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Checkout walkthrough · AI Incident Response Simulator</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <svg hidden aria-hidden="true">
+    <symbol id="i-client" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20M8 9l2 2-2 2m4 0h3"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 4h3l2.5 11h11l2.5-8H6"/><circle cx="9" cy="19.5" r="1.1"/><circle cx="17.5" cy="19.5" r="1.1"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M2 10h20M6 15h3"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M7 23a13 13 0 1 1 22 0" opacity=".65"/>
+        <path d="M2 19h8l4-7 6 14 4-7h10M11 29q7 5 14 0"/>
+      </svg>
+      <strong>AI Incident Response Simulator</strong>
+      <button id="reset"><span aria-hidden="true">↺</span> Start over</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to run this walkthrough in your browser.</noscript>
+    <div id="tour" hidden>
+      <div class="intro">
+        <div>
+          <div class="label">Guided incident · Simulated shop</div>
+          <h1 id="title" tabindex="-1"></h1>
+          <p id="context"></p>
+        </div>
+        <ol aria-label="Walkthrough progress">
+          <li><span>1</span>Alert</li>
+          <li><span>2</span>Decision</li>
+          <li><span>3</span>Recovery</li>
+        </ol>
+      </div>
+      <div class="columns">
+        <section class="panel" aria-labelledby="path-title">
+          <div class="map">
+            <div class="line">
+              <h2 id="path-title">Request path</h2>
+              <span id="origin"></span>
+            </div>
+            <div class="path" aria-hidden="true">
+              <div><svg><use href="#i-client"/></svg>Shopper</div>
+              <span class="edge"></span>
+              <div><svg><use href="#i-cart"/></svg>Checkout</div>
+              <span class="edge" id="charge-edge"></span>
+              <div><svg><use href="#i-card"/></svg>Payment</div>
+            </div>
+            <p id="path-note"></p>
+          </div>
+          <div class="readings">
+            <h3 id="source"></h3>
+            <dl id="fields"></dl>
+            <details id="raw">
+              <summary>Inspect records</summary>
+              <pre id="records"></pre>
+            </details>
+          </div>
+        </section>
+        <section class="panel task" id="alert" aria-labelledby="question">
+          <h2 id="question">Did the call reach payment?</h2>
+          <p>What does the alert tell you? Choose an answer to reveal the call record.</p>
+          <div class="answers">
+            <button data-answer="yes"><span>A</span>Yes, payment rejected the charge.<svg aria-hidden="true"><use href="#i-next"/></svg></button>
+            <button data-answer="no"><span>B</span>No, it failed on the way.<svg aria-hidden="true"><use href="#i-next"/></svg></button>
+            <button data-answer="unknown"><span>C</span>We need more evidence.<svg aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
+        </section>
+        <section class="panel task" id="decision" aria-labelledby="choice-title" hidden>
+          <h2 id="choice-title">Which change would you try?</h2>
+          <p id="feedback"></p>
+          <aside>
+            <h3>Recorded AI proposal <span>Blocked</span></h3>
+            <p id="advice"></p>
+          </aside>
+          <fieldset>
+            <legend>Preview a change</legend>
+            <label><input type="radio" name="change" value="route">Restore the route</label>
+            <label><input type="radio" name="change" value="restart">Restart payment</label>
+          </fieldset>
+          <p id="preview" role="status"></p>
+          <div class="actions">
+            <button class="primary" id="approve" disabled>Approve simulated change</button>
+            <button id="defer">Keep open</button>
+          </div>
+        </section>
+        <section class="panel task" id="test" aria-labelledby="test-title" hidden>
+          <h2 id="test-title">Can a new order get through?</h2>
+          <p id="applied"></p>
+          <p>Run a one-item test order. The check needs a successful order and a matching payment record that confirms no charge.</p>
+          <label><input type="checkbox" id="withhold">Withhold the payment record from the check</label>
+          <button class="primary" id="verify">Run test order <svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        </section>
+        <section class="panel task" id="outcome" aria-labelledby="verdict" hidden>
+          <h2 id="verdict"></h2>
+          <p id="reason"></p>
+          <div id="comparison" hidden>
+            <h3>Destination before and after</h3>
+            <dl id="targets"></dl>
+          </div>
+          <p id="lesson"></p>
+          <button class="primary" id="retry">Try another change</button>
+        </section>
+      </div>
+      <footer>
+        <p>Simulation only. No real orders or payments.</p>
+        <details id="about">
+          <summary>About the evidence</summary>
+          <p>The alert and call come from a synthetic checkout in the OpenTelemetry Demo 3.2.0. IDs are aliases. The alert shows just two fields from the log.</p>
+          <p>The AI suggestion comes from a recorded, read-only local model run on the complete case. The builder checks the recorded proposal against the same evidence. No model runs here.</p>
+          <p>The browser runs a scripted checkout and payment service in memory. Only the configured address resolves. The payment service accepts test calls without charging. Reloading clears your choices.</p>
+        </details>
+      </footer>
+    </div>
+    <p id="unavailable" hidden>Review required. The records do not support this simulation.</p>
+  </main>
+  <script type="application/json" id="evidence">/* evidence */</script>
+  <script>/* code */</script>
+</body>
+</html>
