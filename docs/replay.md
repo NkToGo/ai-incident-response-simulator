@@ -236,6 +236,32 @@ with the same profile, invalid records and unavailable storage.
 After building both pages, add `--walkthrough` to the browser command
 to exercise the guided incident as well.
 
+## Check the recordings offline
+
+Run these checks from the repository root with Python 3.10 or later.
+Compare the alert alone with the full record for the [practice cases](../cases/checkout/README.md)
+and the [recorded orders](../cases/payment/README.md).
+
+```sh
+python scripts/verify_case.py --log-only
+python scripts/verify_case.py
+python scripts/verify_baseline.py
+python scripts/verify_incident.py --log-only
+python scripts/verify_incident.py
+```
+
+Check the [checkout comparison](../cases/comparison/README.md), the
+[shop agent scoring rules and protocol](agent-comparison.md) and the
+[recorded results](../cases/agent/results.md). These commands use the
+saved evidence and require no model or running shop.
+
+```sh
+python -m scripts.verify_comparison
+python -m scripts.agent.verify_scoring
+python -m scripts.agent.verify_protocol
+python -m scripts.agent.verify_results
+```
+
 ## Publish the walkthrough
 
 The [verification workflow](../.github/workflows/verify.yml) tests both
