@@ -1,6 +1,14 @@
 name: Verify checkout investigation
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_walkthrough:
+        description: Publish the verified walkthrough to GitHub Pages from main
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,3 +62,30 @@ jobs:
           python3 -m scripts.replay
           python3 -m scripts.walkthrough
           python3 tests/check_browser.py google-chrome --walkthrough
+      - name: Stage only the tested walkthrough
+        run: |
+          mkdir "$RUNNER_TEMP/walkthrough"
+          cp dist/walkthrough/index.html "$RUNNER_TEMP/walkthrough/index.html"
+          sha256sum "$RUNNER_TEMP/walkthrough/index.html"
+      - name: Upload the walkthrough for Pages
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_walkthrough
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/walkthrough
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_walkthrough
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - name: Publish the walkthrough
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
