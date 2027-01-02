@@ -6,17 +6,15 @@ payments team or ask for more evidence?
 
 ## Try the guided incident
 
-Use Python 3.10 or later from the repository root.
+**[Open the interactive checkout walkthrough](https://nktogo.github.io/ai-incident-response-simulator/)**
+on a phone or desktop. No sign-in or installation required.
 
-```sh
-python -m scripts.walkthrough
-```
+Follow one failed order, check a recorded AI suggestion against the
+evidence and decide whether to approve a change. Run a fresh test order
+to find out if checkout recovered. The simulation runs in your browser
+and never charges a customer.
 
-Open **`dist/walkthrough/index.html`** in a browser. Decide what the
-alert proves, inspect a recorded AI suggestion and choose whether to
-approve a simulated change. Can a new test order confirm recovery?
-The [walkthrough](docs/replay.md#try-the-guided-incident) is a single
-file. Once built, it needs no installation, account or network.
+You can also [build the walkthrough for offline use](docs/replay.md#try-the-guided-incident).
 
 ## Open the offline replay
 

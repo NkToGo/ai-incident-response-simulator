@@ -2,8 +2,11 @@
 
 ## Try the guided incident
 
-Run `python -m scripts.walkthrough` from the repository root with Python
-3.10 or later. Open `dist/walkthrough/index.html` with JavaScript enabled.
+[Open the walkthrough](https://nktogo.github.io/ai-incident-response-simulator/)
+in a browser with JavaScript enabled. No account is required.
+
+For an offline copy, run `python -m scripts.walkthrough` from the repository
+root with Python 3.10 or later. Open `dist/walkthrough/index.html`.
 You can copy this file by itself. The walkthrough keeps choices in this
 tab and leaves the full console's decision history alone.
 
@@ -232,3 +235,36 @@ and a copy of the page. They include closing and relaunching Chrome
 with the same profile, invalid records and unavailable storage.
 After building both pages, add `--walkthrough` to the browser command
 to exercise the guided incident as well.
+
+## Publish the walkthrough
+
+The [verification workflow](../.github/workflows/verify.yml) tests both
+pages on pushes and pull requests. Publication requires a manual run
+with **GitHub Actions** selected as the source in **Settings** → **Pages**.
+
+1. Check the intended commit on `main`. In GitHub, open **Actions** →
+   **Verify checkout investigation** → **Run workflow**.
+2. Select `main`, check **Publish the verified walkthrough to GitHub Pages
+   from main** and run the workflow. Confirm the run shows the intended
+   commit and that both `verify` and `deploy` pass. The workflow copies only
+   the tested `dist/walkthrough/index.html` into the Pages artifact.
+   The full console stays local.
+3. Compare the public file's SHA-256 with the value in **Stage only the
+   tested walkthrough** for that run. On Linux, use the command below.
+
+```sh
+curl -fsS https://nktogo.github.io/ai-incident-response-simulator/ | sha256sum
+```
+
+Open the public page signed out. Use the keyboard on desktop and repeat
+on a narrow touch screen. Answer the alert, preview a change and choose
+**Keep open**. Confirm that nothing changed. Select **Try another change**
+between attempts and approve each change before running a test order.
+
+| Change | Payment record | Expected result |
+| --- | --- | --- |
+| Restart payment | No call reaches payment | Incident still open |
+| Restore the route | Withheld from the check | Incident still open |
+| Restore the route | Matches the test order and confirms no charge | Recovery verified |
+
+Reload the page and check that the original alert returns.
