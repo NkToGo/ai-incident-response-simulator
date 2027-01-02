@@ -12,6 +12,15 @@
   const verify = get("#verify");
   const visible = id => !get("#tour").hidden && !get(id).hidden;
 
+  check(get('meta[name="color-scheme"]').content === "dark" &&
+        getComputedStyle(document.documentElement).colorScheme === "dark", "dark page and native controls");
+  for (const surface of document.querySelectorAll("html, header, .panel, .map, .answers button, aside, label, pre")) {
+    const color = getComputedStyle(surface).backgroundColor;
+    const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+    check(rgb && rgb.slice(1).every(channel => Number(channel) < 128),
+          "dark background for " + (surface.id || surface.tagName) + " got " + color);
+  }
+
   check(visible("#alert") && !document.body.innerText.includes("badAddress") &&
         !document.body.innerText.includes("Blocked") && get("#raw").hidden, "two-field alert");
   for (const answer of ["yes", "no", "unknown"]) {
